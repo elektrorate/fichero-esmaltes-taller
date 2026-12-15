@@ -353,7 +353,7 @@ export default function GlazeDetail({ id, initialCopyIndex = null, profile = nul
         <div className="flex items-center justify-between border-b border-[#D5D0CC] pb-6">
           <h3 className="text-lg font-semibold tracking-tight">Fórmula Técnica</h3>
           <div className="flex gap-4 text-xs font-bold uppercase tracking-widest text-[#8a168a]">
-            <span>Base: {visibleGlaze.recipe.totalBase}g</span>
+            <span>Base: {Math.round((visibleGlaze.recipe.totalBase || 0) * 100) / 100}g</span>
           </div>
         </div>
 

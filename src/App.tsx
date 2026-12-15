@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { auth, db, googleProvider } from './lib/firebase';
 import { onAuthStateChanged, signInWithPopup, signOut, User as FirebaseUser } from 'firebase/auth';
 import { doc, getDoc, setDoc, serverTimestamp, deleteDoc } from 'firebase/firestore';
@@ -26,11 +26,16 @@ import { cn } from './lib/utils';
 // Components
 import Dashboard from './components/Dashboard';
 import GlazeList, { type GlazeListFilters } from './components/GlazeList';
-import GlazeForm from './components/GlazeForm';
-import GlazeDetail from './components/GlazeDetail';
-import AdminPanel from './components/AdminPanel';
-import SettingsPanel from './components/SettingsPanel';
-import FiringCurveView, { firingCurveGuard } from './components/FiringCurveView';
+import { firingCurveGuard } from './firingCurve/guard';
+
+// Vistas pesadas cargadas bajo demanda: el formulario (con la librería de
+// Excel), el detalle (con la generación de PDF), la curva de cocción y los
+// paneles de administración no se descargan hasta que se abren.
+const GlazeForm = lazy(() => import('./components/GlazeForm'));
+const GlazeDetail = lazy(() => import('./components/GlazeDetail'));
+const AdminPanel = lazy(() => import('./components/AdminPanel'));
+const SettingsPanel = lazy(() => import('./components/SettingsPanel'));
+const FiringCurveView = lazy(() => import('./components/FiringCurveView'));
 
 export type GlazeFilters = GlazeListFilters;
 
@@ -129,13 +134,22 @@ export default function App() {
           if (userDoc.exists()) {
             setProfile(userDoc.data() as UserProfile);
           } else {
-            // Check for pre-authorized invite
-            let role: UserRole = 'collaborator';
-            if (email) {
+            // Solo entra quien tiene invitación (o el administrador semilla).
+            // `firestore.rules` lo exige también: esto solo evita un error
+            // genérico y explica qué pasa.
+            let role: UserRole | null = isAdminEmail ? 'admin' : null;
+            if (email && !isAdminEmail) {
               const inviteDoc = await getDoc(doc(db, 'invites', email));
               if (inviteDoc.exists()) {
-                role = inviteDoc.data().role;
+                role = inviteDoc.data().role as UserRole;
               }
+            }
+
+            if (!role) {
+              setLoginError(`La cuenta ${firebaseUser.email ?? ''} no tiene acceso a este repositorio. Pide a un administrador que te invite.`);
+              await signOut(auth);
+              setLoading(false);
+              return;
             }
 
             // Create default profile
@@ -144,7 +158,7 @@ export default function App() {
               email: firebaseUser.email || '',
               displayName: firebaseUser.displayName || 'Usuario',
               photoURL: firebaseUser.photoURL || '',
-              role: isAdminEmail ? 'admin' : role,
+              role,
               createdAt: null,
             };
             // `serverTimestamp()` se aplica solo en la escritura: es un centinela
@@ -544,6 +558,13 @@ export default function App() {
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.2 }}
             >
+              <Suspense
+                fallback={
+                  <div className="flex justify-center py-20">
+                    <Loader2 className="h-6 w-6 animate-spin text-[#2D3436]" />
+                  </div>
+                }
+              >
               {currentView === 'dashboard' && (
                 <Dashboard
                   profile={profile}
@@ -610,6 +631,7 @@ export default function App() {
                     }
                   }}
                   onDelete={() => { setSelectedCopyIndex(null); setCurrentView('repository'); }}
+                  canDeleteGlaze={profile?.role === 'admin'}
                 />
               )}
               {currentView === 'detail' && selectedGlazeId && (
@@ -624,6 +646,7 @@ export default function App() {
               {currentView === 'admin' && <AdminPanel />}
               {currentView === 'settings' && <SettingsPanel />}
               {currentView === 'firing-curve' && <FiringCurveView />}
+              </Suspense>
             </motion.div>
           </AnimatePresence>
         </div>

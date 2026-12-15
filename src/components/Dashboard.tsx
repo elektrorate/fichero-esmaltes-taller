@@ -79,6 +79,26 @@ export default function Dashboard({ onNavigate, profile }: DashboardProps) {
     gray: 'bg-gray-100 text-gray-700',
   };
 
+  const imageById = useMemo(
+    () => new Map(glazes.filter(g => g.id && g.mainImage).map(g => [g.id as string, g.mainImage as string])),
+    [glazes],
+  );
+
+  // Reparto real de acabados sobre el total de fichas (antes eran números
+  // aleatorios que cambiaban en cada recarga).
+  const finishDistribution = useMemo(() => {
+    const counts = new Map<string, number>();
+    glazes.forEach(g => {
+      const finish = (g.finish || '').trim();
+      if (finish) counts.set(finish, (counts.get(finish) || 0) + 1);
+    });
+    const total = glazes.length || 1;
+    return [...counts.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([label, count]) => ({ label, count, percent: Math.round((count / total) * 100) }));
+  }, [glazes]);
+
   const historyRows = useMemo(() => {
     if (activity.length > 0) {
       // Historial real de actividad: cada guardado genera un evento con su marca de tiempo.
@@ -91,7 +111,7 @@ export default function Dashboard({ onNavigate, profile }: DashboardProps) {
           tone: ev.type === 'publish' ? 'emerald' : ev.type === 'recalc' ? 'purple' : ev.type === 'edit' ? 'gray' : 'gray',
         },
         date: fmtShortDate(ev.at),
-        imgSeed: ev.glazeId || ev.id,
+        image: (ev.glazeId && imageById.get(ev.glazeId)) || '',
         onOpen: () => {
           if (ev.glazeId) onNavigate('detail', ev.glazeId);
         },
@@ -109,7 +129,7 @@ export default function Dashboard({ onNavigate, profile }: DashboardProps) {
             tone: g.status === 'published' ? 'emerald' : g.status === 'pending' ? 'amber' : 'gray',
           },
       date: fmtShortDate(g.updatedAt || g.createdAt),
-      imgSeed: g.id || 'x',
+      image: g.mainImage || '',
       onOpen: () => (g.inRecalculoArea ? onNavigate('recalculo') : g.id ? onNavigate('detail', g.id) : undefined),
     }));
   }, [activity, derivedRecent, onNavigate]);
@@ -175,11 +195,16 @@ export default function Dashboard({ onNavigate, profile }: DashboardProps) {
                   onClick={() => row.onOpen?.()}
                   className="group flex cursor-pointer items-center gap-4 rounded-2xl p-3 transition-all hover:bg-[#F7F7F5]"
                 >
-                  <img 
-                    src={`https://picsum.photos/seed/${row.imgSeed}/80/80`} 
-                    className="h-14 w-14 rounded-xl object-cover" 
-                    alt={row.name} 
-                  />
+                  {row.image ? (
+                    <img
+                      src={row.image}
+                      className="h-14 w-14 rounded-xl object-cover"
+                      alt={row.name}
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="h-14 w-14 shrink-0 rounded-xl bg-[#F4F4F2]" aria-hidden="true" />
+                  )}
                   <div className="flex-1 min-w-0">
                     <h5 className="text-sm font-semibold truncate">{row.name}</h5>
                     <p className="text-xs text-[#636E72] truncate">{row.subtitle}</p>
@@ -202,14 +227,17 @@ export default function Dashboard({ onNavigate, profile }: DashboardProps) {
           <div className="rounded-[24px] bg-white p-8 shadow-sm">
             <h3 className="text-lg font-semibold tracking-tight">Distribución</h3>
             <div className="mt-6 space-y-4">
-              {['Brillante', 'Mate', 'Satinado'].map(cat => (
-                <div key={cat} className="space-y-2">
+              {finishDistribution.length === 0 && (
+                <p className="text-sm text-[#636E72]">Aún no hay fichas con acabado.</p>
+              )}
+              {finishDistribution.map(({ label, count, percent }) => (
+                <div key={label} className="space-y-2">
                   <div className="flex justify-between text-xs font-medium">
-                    <span>{cat}</span>
-                    <span>{Math.floor(Math.random() * 40 + 10)}%</span>
+                    <span>{label}</span>
+                    <span title={`${count} fichas`}>{percent}%</span>
                   </div>
                   <div className="h-1.5 w-full rounded-full bg-[#F4F4F2]">
-                    <div className="h-full rounded-full bg-[#2D3436]" style={{ width: `${Math.floor(Math.random() * 40 + 10)}%` }}></div>
+                    <div className="h-full rounded-full bg-[#2D3436]" style={{ width: `${percent}%` }}></div>
                   </div>
                 </div>
               ))}

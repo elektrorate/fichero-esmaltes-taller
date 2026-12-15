@@ -1,5 +1,5 @@
-// Extracción de fórmulas de esmalte desde una imagen usando la API de Gemini
-// (Google AI Studio, modelo de visión). La imagen se redimensiona en el
+// Extracción de fórmulas de esmalte desde una imagen con Gemini, a través de
+// la función serverless api/extract-recipe.ts. La imagen se redimensiona en el
 // navegador antes de enviarla para limitar el consumo de tokens.
 
 export interface ExtractedLine {
@@ -25,8 +25,6 @@ export interface BuiltRecipe {
   additional: Array<{ material: string; amount: number }>;
   totalBase: number;
 }
-
-const GEMINI_MODEL = 'gemini-3.6-flash';
 
 const readFileAsDataUrl = (file: File): Promise<string> =>
   new Promise((resolve, reject) => {
@@ -109,63 +107,35 @@ const parseModelContent = (content: string): ParsedExtraction | null => {
 
 export const extractRecipeFromImage = async (
   file: File,
-  apiKey: string,
-  model = GEMINI_MODEL,
+  idToken: string,
 ): Promise<ExtractionResult> => {
-  if (!apiKey) {
-    return { ok: false, error: 'Falta la clave de Gemini. Configúrala como VITE_GEMINI_API_KEY en tu archivo .env.local.' };
+  if (!idToken) {
+    return { ok: false, error: 'Tu sesión no es válida. Vuelve a iniciar sesión.' };
   }
   try {
     const raw = await readFileAsDataUrl(file);
     const dataUrl = await downscaleImage(raw);
     const separator = dataUrl.indexOf(',');
-    const mimeType = dataUrl.slice(5, separator);
+    const mimeType = dataUrl.slice(5, separator).replace(/;base64$/, '');
     const base64 = dataUrl.slice(separator + 1);
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                { text: 'Extrae la fórmula de esmalte de esta imagen.' },
-                { inlineData: { mimeType, data: base64 } },
-              ],
-            },
-          ],
-          generationConfig: {
-            temperature: 0,
-            responseMimeType: 'application/json',
-          },
-        }),
+    // La llamada a Gemini se hace en el servidor (api/extract-recipe.ts) para
+    // que la clave no quede expuesta en el JavaScript público.
+    const response = await fetch('/api/extract-recipe', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${idToken}`,
       },
-    );
+      body: JSON.stringify({ mimeType, data: base64 }),
+    });
 
+    const body = (await response.json().catch(() => ({}))) as { text?: string; error?: string };
     if (!response.ok) {
-      let detail = `Error de Gemini (${response.status}).`;
-      try {
-        const errorBody = (await response.json()) as { error?: { message?: string } };
-        if (errorBody.error?.message) detail = errorBody.error.message;
-      } catch {
-        // sin detalle adicional
-      }
-      if (/API key not valid|API_KEY_INVALID/.test(detail)) {
-        detail = 'La clave de Gemini no es válida. Revisa VITE_GEMINI_API_KEY en .env.local.';
-      }
-      return { ok: false, error: detail };
+      return { ok: false, error: body.error || `Error al leer la imagen (${response.status}).` };
     }
 
-    const body = (await response.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-    };
-    const content = body.candidates?.[0]?.content?.parts?.map((part) => part.text ?? '').join('') ?? '';
-
-    const parsed = parseModelContent(content);
+    const parsed = parseModelContent(body.text ?? '');
     if (!parsed) {
       return { ok: false, error: 'No pude extraer materiales de la fórmula en la imagen.' };
     }

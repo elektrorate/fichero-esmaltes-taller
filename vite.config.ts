@@ -1,10 +1,9 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import {defineConfig, loadEnv} from 'vite';
+import {defineConfig} from 'vite';
 
-export default defineConfig(({mode}) => {
-  const env = loadEnv(mode, '.', '');
+export default defineConfig(() => {
 
   // Identificador de build, visible en la app. Sirve para saber de inmediato si
   // el navegador está con la versión desplegada o con una copia cacheada
@@ -16,7 +15,6 @@ export default defineConfig(({mode}) => {
   return {
     plugins: [react(), tailwindcss()],
     define: {
-      'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
       __BUILD_SHA__: JSON.stringify(buildSha),
     },
     resolve: {
@@ -24,17 +22,22 @@ export default defineConfig(({mode}) => {
         '@': path.resolve(__dirname, '.'),
       },
     },
+    build: {
+      rollupOptions: {
+        output: {
+          // Firebase y React cambian poco: en su propio archivo quedan en la
+          // caché del navegador entre despliegues de la app.
+          manualChunks: {
+            firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore', 'firebase/storage'],
+            react: ['react', 'react-dom'],
+          },
+        },
+      },
+    },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify: file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
-      proxy: {
-        '/glazy-api': {
-          target: 'https://api.glazy.org',
-          changeOrigin: true,
-          rewrite: (proxyPath) => proxyPath.replace(/^\/glazy-api/, ''),
-        },
-      },
     },
   };
 });
