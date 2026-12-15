@@ -2,7 +2,6 @@ import { useState, useEffect, useMemo } from 'react';
 import { glazeRepo, toMillis, type GlazeRepoError } from '../lib/glazesRepo';
 import { Glaze, GlazeStatus, UserProfile } from '../types';
 import { STATUS_LABELS, ORTON_CONES, matchesOrtonCone } from '../constants';
-import { generateBulkPDF } from '../lib/pdfUtils';
 import { motion, AnimatePresence } from 'motion/react';
 import { Edit2, Eye, MoreVertical, Tag, FileDown, CheckSquare, Square, Download, X, Check, Loader2, Filter, RotateCcw, Trash2, Search } from 'lucide-react';
 import { cn, matchesSearch } from '../lib/utils';
@@ -206,6 +205,8 @@ export default function GlazeList({
     if (selectedGlazes.length === 0) return;
     setIsExporting(true);
     try {
+      // jsPDF pesa mucho: se carga solo al exportar.
+      const { generateBulkPDF } = await import('../lib/pdfUtils');
       await generateBulkPDF(selectedGlazes);
       setIsSelectionMode(false);
       setSelectedIds([]);

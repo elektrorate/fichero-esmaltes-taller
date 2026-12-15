@@ -19,25 +19,51 @@ service cloud.firestore {
           && request.auth.token.email == 'erick@kgbycia.com';
     }
 
-    // Autenticado. Se mantiene la política abierta de escritura sobre fichas
-    // que tenía la app antes de este cambio (cualquier usuario autenticado
-    // guarda y edita). Restringir por rol ('reviewer' como solo-lectura) es
-    // un paso siguiente: hoy la UI no distingue roles al escribir, y
-    // aplicarlo ahora dejaría al taller sin poder guardar fichas.
+    // Miembro del taller: alguien con perfil en `users`. Ese perfil solo se
+    // crea con una invitación (o siendo el administrador semilla), así que una
+    // cuenta de Google cualquiera que inicie sesión no ve ni toca nada.
+    function isMember() {
+      return request.auth != null
+          && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    // Email del usuario en minúsculas, verificado por Google.
+    function authEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    // Invitación pendiente para quien hace la petición.
+    function inviteFor() {
+      return get(/databases/$(database)/documents/invites/$(authEmail())).data;
+    }
+
+    function hasInvite() {
+      return request.auth != null
+          && request.auth.token.email_verified == true
+          && exists(/databases/$(database)/documents/invites/$(authEmail()));
+    }
+
     function canWriteGlazes() {
-      return request.auth != null;
+      return isMember();
     }
 
     // --- Usuarios --------------------------------------------------------
 
     match /users/{userId} {
-      allow read: if request.auth != null;
+      // Cada uno puede leer su propio perfil (la app lo consulta al entrar,
+      // también para saber si alguien no invitado tiene acceso). El listado
+      // completo, con los emails del equipo, solo lo ven los miembros.
+      allow read: if isMember() || (request.auth != null && request.auth.uid == userId);
 
-      // Alta del propio perfil en el primer inicio de sesión. Solo el
-      // administrador semilla puede nacer como `admin`.
+      // Alta del propio perfil en el primer inicio de sesión. Solo con una
+      // invitación, y con exactamente el rol que el admin asignó en ella
+      // (incluido `admin`). El administrador semilla puede darse de alta sin
+      // invitación.
       allow create: if request.auth != null
                     && request.auth.uid == userId
-                    && (request.resource.data.role != 'admin' || isSeedAdmin());
+                    && request.resource.data.email.lower() == authEmail()
+                    && (isSeedAdmin()
+                        || (hasInvite() && request.resource.data.role == inviteFor().role));
 
       // Un admin puede editar cualquier perfil, incluido el rol: es la función
       // del panel de administración.
@@ -59,29 +85,36 @@ service cloud.firestore {
     // red responde. El error se ignora a propósito, así que basta con permitir
     // la lectura: si se denegara, la app seguiría funcionando igual.
     match /test/{docId} {
-      allow read: if request.auth != null;
+      allow read: if isMember();
       allow write: if false;
     }
 
     // --- Fichas ----------------------------------------------------------
 
     match /glazes/{glazeId} {
-      allow read: if request.auth != null;
-      allow create, update, delete: if canWriteGlazes();
+      allow read: if isMember();
+      allow create, update: if canWriteGlazes();
+      // Borrar una ficha entera solo lo hace un admin (la app ya solo muestra
+      // el botón a admins; esto lo hace cumplir también en el servidor).
+      allow delete: if isAdmin();
 
       match /comments/{commentId} {
-        allow read: if request.auth != null;
+        allow read: if isMember();
         allow create: if canWriteGlazes();
-        allow update, delete: if canWriteGlazes()
-                              && resource.data.authorId == request.auth.uid;
+        // El autor edita o borra su comentario; un admin puede borrar
+        // cualquiera (lo necesita al borrar la ficha con sus comentarios).
+        allow update: if canWriteGlazes()
+                      && resource.data.authorId == request.auth.uid;
+        allow delete: if isAdmin()
+                      || (canWriteGlazes() && resource.data.authorId == request.auth.uid);
       }
     }
 
     // --- Historial -------------------------------------------------------
 
     match /activity/{eventId} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null;
+      allow read: if isMember();
+      allow create: if isMember();
       // El historial es un log append-only.
       allow update, delete: if false;
     }
@@ -91,9 +124,9 @@ service cloud.firestore {
     match /invites/{email} {
       // El admin gestiona el listado; el invitado puede leer y consumir la suya
       // al registrarse por primera vez (App.tsx la borra en ese momento).
-      allow read: if isAdmin() || (request.auth != null && request.auth.token.email == email);
+      allow read: if isAdmin() || (request.auth != null && authEmail() == email);
       allow create: if isAdmin();
-      allow delete: if isAdmin() || (request.auth != null && request.auth.token.email == email);
+      allow delete: if isAdmin() || (request.auth != null && authEmail() == email);
       allow update: if false;
     }
 
@@ -101,15 +134,15 @@ service cloud.firestore {
     // Cada usuario solo accede a sus propios programas y áreas de trabajo.
 
     match /firingPrograms/{userId}/programs/{programId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if isMember() && request.auth.uid == userId;
     }
 
     match /recalculos/{userId}/items/{itemId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if isMember() && request.auth.uid == userId;
     }
 
     match /formuladas/{userId}/items/{itemId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if isMember() && request.auth.uid == userId;
     }
 
     // Cualquier otra ruta queda denegada por defecto.

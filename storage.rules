@@ -4,16 +4,30 @@ rules_version = '2';
 // para que este bucket no sirva de almacenamiento libre.
 service firebase.storage {
   match /b/{bucket}/o {
+
+    // Miembro del taller: tiene perfil en Firestore `users/{uid}`, que solo se
+    // crea con invitación. Una cuenta de Google cualquiera no ve las fotos.
+    function isMember() {
+      return request.auth != null
+          && firestore.exists(/databases/(default)/documents/users/$(request.auth.uid));
+    }
+
+    function isAdmin() {
+      return request.auth != null
+          && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
     match /glazes/{allPaths=**} {
-      allow read: if request.auth != null;
+      allow read: if isMember();
 
       // El límite de 5 MB nunca se alcanza porque la app comprime a JPEG antes
       // de subir, pero evita que alguien guarde un archivo arbitrario enorme.
-      allow write: if request.auth != null
+      allow create, update: if isMember()
                    && request.resource.size < 5 * 1024 * 1024
                    && request.resource.contentType.matches('image/.*');
 
-      allow delete: if request.auth != null;
+      // La app no borra fotos; solo un admin puede hacerlo (p. ej. a mano).
+      allow delete: if isAdmin();
     }
 
     match /{allPaths=**} {

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import * as XLSX from 'xlsx';
 import { auth } from '../lib/firebase';
-import { glazeRepo, sanitizeFirestore as sanitizeForFirestore, isCatalogStatus, uploadGlazeImage, GlazeConflictError } from '../lib/glazesRepo';
+import { glazeRepo, toMillis, sanitizeFirestore as sanitizeForFirestore, isCatalogStatus, uploadGlazeImage, GlazeConflictError } from '../lib/glazesRepo';
 import { Glaze, GlazeCopy, RecipeItem, GlazeStatus } from '../types';
 import { STATUS_LABELS, ATMOSPHERE_OPTIONS } from '../constants';
 import GlazeTechModules from './GlazeTechModules';
@@ -115,6 +115,8 @@ interface GlazeFormProps {
   onCancel: () => void;
   onSuccess: (status?: GlazeStatus) => void;
   onDelete: (id: string) => void;
+  /** Solo un admin puede borrar la ficha entera (lo exigen las reglas). */
+  canDeleteGlaze?: boolean;
 }
 
 const CATEGORIES = {
@@ -178,7 +180,6 @@ const GLAZY_DATA_BASE_URLS = [
   'https://raw.githubusercontent.com/derekphilipau/glazy-data/master'
 ];
 const FALLBACK_GLAZY_DATA_FILE = 'glazy_20260531.yaml.gz';
-const GLAZY_API_URLS = ['/glazy-api/api', 'https://api.glazy.org/api'];
 const GLAZY_CLOUD_URL = 'https://ddms6z64wp3a6.cloudfront.net';
 
 interface GlazyRecipeImport {
@@ -643,84 +644,22 @@ const parseGlazyRecipeBlock = (block: string, id: string): GlazyRecipeImport => 
   return recipe;
 };
 
-const fetchGlazyRecipeFromApi = async (sourceUrl: string) => {
-  const recipeId = extractGlazyRecipeId(sourceUrl);
-  if (!recipeId) {
-    throw new Error('Pega un enlace válido de Glazy, por ejemplo https://glazy.org/recipes/669259');
+// El volcado público pesa ~8 MB comprimido. Se descarga y descomprime una
+// sola vez por sesión: antes se repetía por cada URL de un Excel, lo que hacía
+// eterna la carga por lotes. Si falla, se olvida para poder reintentar.
+let glazyPublicDataPromise: Promise<string> | null = null;
+
+const loadGlazyPublicData = (): Promise<string> => {
+  if (!glazyPublicDataPromise) {
+    glazyPublicDataPromise = downloadGlazyPublicData().catch(error => {
+      glazyPublicDataPromise = null;
+      throw error;
+    });
   }
-
-  let recipeData: any = null;
-  for (const apiUrl of GLAZY_API_URLS) {
-    try {
-      const response = await fetch(`${apiUrl}/recipes/${recipeId}`, { cache: 'no-store' });
-      const contentType = response.headers.get('content-type') || '';
-      if (response.ok && contentType.includes('application/json')) {
-        const payload = await response.json();
-        recipeData = payload.data;
-        break;
-      }
-    } catch {
-      recipeData = null;
-    }
-  }
-
-  if (!recipeData) {
-    throw new Error('No se pudo leer la API pública de Glazy.');
-  }
-
-  const base: RecipeItem[] = [];
-  const additional: RecipeItem[] = [];
-  for (const component of recipeData.materialComponents || []) {
-    const item = {
-      material: component.material?.name || 'Material sin nombre',
-      amount: Number(component.percentageAmount) || 0
-    };
-
-    if (component.isAdditional) {
-      additional.push(item);
-    } else {
-      base.push(item);
-    }
-  }
-
-  const imageUrls = (recipeData.images || [])
-    .map((image: any) => getGlazyImageUrl(recipeData.id, image.filename))
-    .filter(Boolean);
-  const mainImage = getGlazyImageUrl(recipeData.id, recipeData.thumbnail?.filename)
-    || imageUrls[0]
-    || '';
-
-  return {
-    id: `${recipeData.id}`,
-    name: recipeData.name || `Glazy ${recipeId}`,
-    state: recipeData.materialStateName,
-    cone: recipeData.fromOrtonConeName && recipeData.toOrtonConeName
-      ? `${recipeData.fromOrtonConeName} - ${recipeData.toOrtonConeName}`
-      : recipeData.fromOrtonConeName || recipeData.toOrtonConeName,
-    surface: recipeData.surfaceTypeName,
-    transparency: recipeData.transparencyTypeName,
-    atmospheres: (recipeData.atmospheres || []).map((atmosphere: any) => atmosphere.name).filter(Boolean),
-    country: recipeData.countryName,
-    subtype: recipeData.materialTypeName,
-    description: recipeData.description,
-    mainImage,
-    gallery: imageUrls.filter((imageUrl: string) => imageUrl !== mainImage),
-    base,
-    additional,
-    totalBase: Number(recipeData.materialComponentTotalAmount) || base.reduce((acc, item) => acc + item.amount, 0)
-  } satisfies GlazyRecipeImport;
+  return glazyPublicDataPromise;
 };
 
-const fetchGlazyRecipeFromPublicData = async (sourceUrl: string) => {
-  const recipeId = extractGlazyRecipeId(sourceUrl);
-  if (!recipeId) {
-    throw new Error('Pega un enlace válido de Glazy, por ejemplo https://glazy.org/recipes/669259');
-  }
-
-  if (!('DecompressionStream' in window)) {
-    throw new Error('Este navegador no permite descomprimir el archivo público de Glazy. Prueba desde Chrome actualizado.');
-  }
-
+const downloadGlazyPublicData = async (): Promise<string> => {
   let latestFile = FALLBACK_GLAZY_DATA_FILE;
   for (const baseUrl of GLAZY_DATA_BASE_URLS) {
     try {
@@ -752,7 +691,20 @@ const fetchGlazyRecipeFromPublicData = async (sourceUrl: string) => {
   }
 
   const decompressedStream = dataResponse.body.pipeThrough(new DecompressionStream('gzip'));
-  const yamlText = await new Response(decompressedStream).text();
+  return new Response(decompressedStream).text();
+};
+
+const fetchGlazyRecipeFromPublicData = async (sourceUrl: string) => {
+  const recipeId = extractGlazyRecipeId(sourceUrl);
+  if (!recipeId) {
+    throw new Error('Pega un enlace válido de Glazy, por ejemplo https://glazy.org/recipes/669259');
+  }
+
+  if (!('DecompressionStream' in window)) {
+    throw new Error('Este navegador no permite descomprimir el archivo público de Glazy. Prueba desde Chrome actualizado.');
+  }
+
+  const yamlText = await loadGlazyPublicData();
   const recipePattern = new RegExp(`\\n-\\n\\s{2}ID:\\s*${recipeId}\\n[\\s\\S]*?(?=\\n-\\n\\s{2}ID:|$)`);
   const recipeBlock = yamlText.match(recipePattern)?.[0];
 
@@ -824,7 +776,7 @@ function AutocompleteInput({ value, onChange, placeholder, wrapperClassName, inp
   );
 }
 
-export default function GlazeForm({ glazeId, initialCopyIndex = null, onCancel, onSuccess, onDelete }: GlazeFormProps) {
+export default function GlazeForm({ glazeId, initialCopyIndex = null, onCancel, onSuccess, onDelete, canDeleteGlaze = false }: GlazeFormProps) {
   const [loading, setLoading] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
@@ -1115,7 +1067,9 @@ export default function GlazeForm({ glazeId, initialCopyIndex = null, onCancel, 
       authorId: formData.authorId || auth.currentUser?.uid || '',
       authorName: formData.authorName || auth.currentUser?.displayName || 'Anónimo',
       isValidated: (forcedStatus ?? formData.status) === 'validated' || (forcedStatus ?? formData.status) === 'published',
-      createdAt: existingCopy?.createdAt || now,
+      // Las copias viven dentro de un array, donde Firestore no admite
+      // serverTimestamp(): se usa una fecha real (reparando mapas antiguos).
+      createdAt: toMillis(existingCopy?.createdAt) ? new Date(toMillis(existingCopy?.createdAt)) : now,
       updatedAt: now,
     };
 
@@ -1144,12 +1098,9 @@ export default function GlazeForm({ glazeId, initialCopyIndex = null, onCancel, 
         throw new Error('Ese enlace parece ser de Excel o Google Sheets. Para cargar varias URLs usa el botón "Subir archivo Excel con URLs" de abajo.');
       }
 
-      let importedRecipe: GlazyRecipeImport;
-      try {
-        importedRecipe = await fetchGlazyRecipeFromApi(sourceUrl);
-      } catch {
-        importedRecipe = await fetchGlazyRecipeFromPublicData(sourceUrl);
-      }
+      // La API pública de Glazy (api.glazy.org) ya no existe: responde 404
+      // a todo. Se lee directamente el volcado público de recetas.
+      const importedRecipe = await fetchGlazyRecipeFromPublicData(sourceUrl);
 
       const importedGlaze = buildGlazeFromImportedRecipe(importedRecipe, sourceUrl);
 
@@ -1315,12 +1266,7 @@ export default function GlazeForm({ glazeId, initialCopyIndex = null, onCancel, 
       for (const url of urls) {
         await advance();
         try {
-          let importedRecipe: GlazyRecipeImport;
-          try {
-            importedRecipe = await fetchGlazyRecipeFromApi(url);
-          } catch {
-            importedRecipe = await fetchGlazyRecipeFromPublicData(url);
-          }
+          const importedRecipe = await fetchGlazyRecipeFromPublicData(url);
           resolved.push({ label: url, glaze: buildGlazeFromImportedRecipe(importedRecipe, url) });
         } catch {
           failed.push(url);
@@ -1415,15 +1361,9 @@ export default function GlazeForm({ glazeId, initialCopyIndex = null, onCancel, 
     setImageError('');
     setImageMessage('');
 
-    const apiKey = import.meta.env.VITE_GEMINI_API_KEY || '';
-    if (!apiKey) {
-      setImageError('Falta la clave de Gemini. Configúrala como VITE_GEMINI_API_KEY en el archivo .env.local.');
-      setImageExtracting(false);
-      return;
-    }
-
     try {
-      const result = await extractRecipeFromImage(file, apiKey);
+      const idToken = (await auth.currentUser?.getIdToken()) || '';
+      const result = await extractRecipeFromImage(file, idToken);
       if (!result.ok || !result.data) {
         setImageError(result.error || 'No pude leer la fórmula de esa imagen.');
         return;
@@ -2041,7 +1981,7 @@ Subir Excel (URLs o tablas)
               {storedCopies.length >= 3 ? 'Máximo 3 copias' : 'Duplicar Ficha'}
             </button>
           )}
-          {glazeId && (
+          {glazeId && (activeCopyIndex >= 0 || canDeleteGlaze) && (
             <button 
               type="button" 
               onClick={handleDelete}

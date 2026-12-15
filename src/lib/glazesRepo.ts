@@ -22,6 +22,7 @@ import {
   query,
   runTransaction,
   serverTimestamp,
+  Timestamp,
   setDoc,
   updateDoc,
   where,
@@ -106,14 +107,26 @@ async function run<T>(path: string | null, operation: () => Promise<T>): Promise
   }
 }
 
+const isPlainObject = (value: unknown): value is Record<string, unknown> => {
+  if (value === null || typeof value !== 'object') return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+};
+
 /**
  * Elimina recursivamente las claves con valor `undefined`. Firestore no las
  * admite, y aparecen con facilidad en los módulos técnicos del formulario.
+ *
+ * Solo recorre objetos planos y arrays. Los objetos de Firestore
+ * (`serverTimestamp()`, `Timestamp`, `Date`...) se dejan intactos: copiarlos
+ * como objetos planos los guardaba como mapas basura
+ * (`{_methodName: 'serverTimestamp'}`, `{seconds, nanoseconds}`) en vez de
+ * fechas, y la app mostraba "Reciente" y ordenaba mal.
  */
 export function sanitizeFirestore<T>(value: T): T {
   if (value === undefined) return undefined as unknown as T;
   if (Array.isArray(value)) return value.map(item => sanitizeFirestore(item)) as unknown as T;
-  if (value !== null && typeof value === 'object') {
+  if (isPlainObject(value)) {
     const out: Record<string, unknown> = {};
     for (const [key, val] of Object.entries(value as Record<string, unknown>)) {
       const cleaned = sanitizeFirestore(val);
@@ -133,13 +146,34 @@ export function toMillis(value: unknown): number {
     return (value as { toDate: () => Date }).toDate().getTime();
   }
   if (value instanceof Date) return value.getTime();
+  // Fechas antiguas guardadas como mapa `{seconds, nanoseconds}`.
+  if (typeof value === 'object' && value !== null && typeof (value as { seconds?: unknown }).seconds === 'number') {
+    return (value as { seconds: number }).seconds * 1000;
+  }
+  if (typeof value === 'object') return 0;
   const parsed = new Date(value as string | number);
   return Number.isNaN(parsed.getTime()) ? 0 : parsed.getTime();
+}
+
+/**
+ * `createdAt` válido para escribir: conserva una fecha real y repara las que
+ * se guardaron como mapa basura (ver `sanitizeFirestore`). Si no hay fecha
+ * recuperable usa `serverTimestamp()`.
+ */
+export function createdAtForWrite(value: unknown): unknown {
+  if (value instanceof Timestamp || value instanceof Date) return value;
+  const ms = toMillis(value);
+  return ms ? Timestamp.fromMillis(ms) : serverTimestamp();
 }
 
 /** Formatea un timestamp de Firestore como fecha legible en español. */
 export function formatDate(value: unknown, fallback = ''): string {
   if (!value) return fallback;
+  if (typeof value === 'object' && !(value instanceof Date)
+      && typeof (value as { toDate?: unknown }).toDate !== 'function') {
+    const ms = toMillis(value);
+    return ms ? formatDate(ms, fallback) : fallback;
+  }
   try {
     const date = typeof (value as TimestampLike) === 'object' && value !== null
       && typeof (value as { toDate?: unknown }).toDate === 'function'
@@ -212,7 +246,7 @@ export const glazeRepo = {
         sanitizeFirestore({
           ...data,
           ...authorFields(),
-          createdAt: data.createdAt ?? serverTimestamp(),
+          createdAt: createdAtForWrite(data.createdAt),
           updatedAt: serverTimestamp(),
         }) as DocumentData,
       );
@@ -228,7 +262,7 @@ export const glazeRepo = {
         sanitizeFirestore({
           ...data,
           ...authorFields(),
-          createdAt: createdAt ?? serverTimestamp(),
+          createdAt: createdAtForWrite(createdAt),
           updatedAt: serverTimestamp(),
         }) as DocumentData,
       );
@@ -255,7 +289,7 @@ export const glazeRepo = {
         sanitizeFirestore({
           ...rest,
           ...authorFields(),
-          createdAt: data.createdAt ?? serverTimestamp(),
+          createdAt: createdAtForWrite(data.createdAt),
           updatedAt: serverTimestamp(),
         }) as DocumentData,
         { merge: true },
@@ -293,7 +327,7 @@ export const glazeRepo = {
     const payload = sanitizeFirestore({
       ...rest,
       ...authorFields(),
-      createdAt: data.createdAt ?? serverTimestamp(),
+      createdAt: createdAtForWrite(data.createdAt),
       updatedAt: serverTimestamp(),
     }) as DocumentData;
 

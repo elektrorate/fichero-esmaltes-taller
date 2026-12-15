@@ -54,13 +54,8 @@ const TYPE_LABELS: Record<FiringProgramType, string> = {
   custom: 'Personalizado',
 };
 
-// Registro simple para que App.tsx pueda consultar si hay cambios sin guardar
-// antes de navegar fuera de la sección (evita perder una curva sin avisar).
-export const firingCurveGuard: {
-  check: () => boolean;
-} = {
-  check: () => true,
-};
+import { firingCurveGuard } from '../firingCurve/guard';
+export { firingCurveGuard };
 
 export default function FiringCurveView() {
   const [mode, setMode] = useState<FiringProgramType>('bisque');
