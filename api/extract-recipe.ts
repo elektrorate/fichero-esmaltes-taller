@@ -76,7 +76,13 @@ export async function POST(request: Request): Promise<Response> {
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify({
         contents: [{ parts: [{ text: PROMPT }, { inlineData: { mimeType, data } }] }],
-        generationConfig: { temperature: 0, responseMimeType: 'application/json' },
+        generationConfig: {
+          temperature: 0,
+          responseMimeType: 'application/json',
+          // Transcribir una fórmula no necesita razonar a fondo. Con el nivel
+          // por defecto (medium) cada lectura tardaba ~35 s.
+          thinkingConfig: { thinkingLevel: process.env.GEMINI_THINKING_LEVEL || 'low' },
+        },
       }),
     },
   );
