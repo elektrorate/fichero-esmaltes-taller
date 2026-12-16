@@ -9,12 +9,13 @@
 //   el token es falso o la persona no está registrada, Firestore lo rechaza.
 
 const FIREBASE_PROJECT_ID = 'fichero-esmaltes';
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.6-flash';
-// Modelo de respaldo, más ligero y menos saturado. GEMINI_FALLBACK_MODEL=''
-// en Vercel lo desactiva.
-const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL ?? 'gemini-3.5-flash-lite';
-const PRIMARY_TIMEOUT_MS = 25_000;
-const FALLBACK_TIMEOUT_MS = 40_000;
+// El modelo ligero lee las fórmulas igual de bien y responde en ~2 s; el
+// grande (que tardaba 15-35 s) queda de respaldo si el ligero falla.
+// GEMINI_FALLBACK_MODEL='' en Vercel desactiva el respaldo.
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL ?? 'gemini-3.6-flash';
+const PRIMARY_TIMEOUT_MS = 20_000;
+const FALLBACK_TIMEOUT_MS = 45_000;
 const MAX_IMAGE_BASE64_CHARS = 6 * 1024 * 1024;
 const ALLOWED_MIME = /^image\/(jpeg|png|webp|heic|heif)$/;
 
@@ -75,8 +76,8 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   // Primero el modelo principal con un límite de tiempo. Si Google está
-  // saturado (tarda demasiado o responde 429/5xx), se reintenta una vez con un
-  // modelo más ligero para no dejar a nadie esperando.
+  // saturado (tarda demasiado o responde 429/5xx), se reintenta una vez con el
+  // modelo de respaldo para no dejar a nadie esperando.
   const primary = await callGemini(apiKey, GEMINI_MODEL, mimeType, data, PRIMARY_TIMEOUT_MS);
   let result = primary;
   if (primary.retryable && FALLBACK_MODEL && FALLBACK_MODEL !== GEMINI_MODEL) {

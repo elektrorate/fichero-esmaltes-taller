@@ -39,7 +39,7 @@ describe('POST', () => {
     vi.stubGlobal('fetch', vi.fn(async (url: string) => {
       calls.push(url);
       if (url.includes('firestore')) return new Response('{}', { status: 200 });
-      if (url.includes('gemini-3.6-flash:')) return new Response('{}', { status: 503 });
+      if (url.includes('gemini-3.5-flash-lite:')) return new Response('{}', { status: 503 });
       return okBody('{"base":[{"material":"Sílice","amount":25}]}');
     }));
     const token = `x.${Buffer.from(JSON.stringify({ user_id: 'u1' })).toString('base64url')}.y`;
@@ -49,7 +49,7 @@ describe('POST', () => {
       body: JSON.stringify({ mimeType: 'image/jpeg', data: 'abc' }),
     }));
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ model: 'gemini-3.5-flash-lite' });
+    expect(await res.json()).toMatchObject({ model: 'gemini-3.6-flash' });
     expect(calls.filter(u => u.includes('generativelanguage'))).toHaveLength(2);
   });
 });
