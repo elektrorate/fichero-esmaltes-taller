@@ -10,6 +10,11 @@
 
 const FIREBASE_PROJECT_ID = 'fichero-esmaltes';
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.6-flash';
+// Modelo de respaldo, más ligero y menos saturado. GEMINI_FALLBACK_MODEL=''
+// en Vercel lo desactiva.
+const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL ?? 'gemini-3.5-flash-lite';
+const PRIMARY_TIMEOUT_MS = 25_000;
+const FALLBACK_TIMEOUT_MS = 40_000;
 const MAX_IMAGE_BASE64_CHARS = 6 * 1024 * 1024;
 const ALLOWED_MIME = /^image\/(jpeg|png|webp|heic|heif)$/;
 
@@ -69,42 +74,88 @@ export async function POST(request: Request): Promise<Response> {
     return json(400, { error: 'La imagen no es válida o es demasiado grande.' });
   }
 
-  const gemini = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: PROMPT }, { inlineData: { mimeType, data } }] }],
-        generationConfig: {
-          temperature: 0,
-          responseMimeType: 'application/json',
-          // Transcribir una fórmula no necesita razonar a fondo. Con el nivel
-          // por defecto (medium) cada lectura tardaba ~35 s.
-          thinkingConfig: { thinkingLevel: process.env.GEMINI_THINKING_LEVEL || 'low' },
-        },
-      }),
-    },
-  );
-
-  if (!gemini.ok) {
-    let detail = `Error de Gemini (${gemini.status}).`;
-    try {
-      const errorBody = (await gemini.json()) as { error?: { message?: string } };
-      if (errorBody.error?.message) detail = errorBody.error.message;
-    } catch {
-      // sin detalle adicional
-    }
-    console.error('Gemini error', gemini.status, detail);
-    if (/API key not valid|API_KEY_INVALID/.test(detail)) {
-      detail = 'La clave de Gemini configurada en Vercel no es válida.';
-    }
-    return json(502, { error: detail });
+  // Primero el modelo principal con un límite de tiempo. Si Google está
+  // saturado (tarda demasiado o responde 429/5xx), se reintenta una vez con un
+  // modelo más ligero para no dejar a nadie esperando.
+  const primary = await callGemini(apiKey, GEMINI_MODEL, mimeType, data, PRIMARY_TIMEOUT_MS);
+  let result = primary;
+  if (primary.retryable && FALLBACK_MODEL && FALLBACK_MODEL !== GEMINI_MODEL) {
+    console.warn(`Gemini ${GEMINI_MODEL} no disponible (${primary.error}); reintento con ${FALLBACK_MODEL}`);
+    result = await callGemini(apiKey, FALLBACK_MODEL, mimeType, data, FALLBACK_TIMEOUT_MS);
   }
 
-  const body = (await gemini.json()) as {
-    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-  };
-  const text = body.candidates?.[0]?.content?.parts?.map((part) => part.text ?? '').join('') ?? '';
-  return json(200, { text });
+  if (result.text === undefined) {
+    return json(502, { error: result.error || 'Gemini no respondió. Inténtalo de nuevo.' });
+  }
+  return json(200, { text: result.text, model: result.model });
+}
+
+interface GeminiResult {
+  model: string;
+  text?: string;
+  error?: string;
+  /** Saturación o tiempo agotado: tiene sentido probar otro modelo. */
+  retryable?: boolean;
+}
+
+export async function callGemini(
+  apiKey: string,
+  model: string,
+  mimeType: string,
+  data: string,
+  timeoutMs: number,
+): Promise<GeminiResult> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      {
+        method: 'POST',
+        signal: controller.signal,
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: PROMPT }, { inlineData: { mimeType, data } }] }],
+          generationConfig: {
+            temperature: 0,
+            responseMimeType: 'application/json',
+            // Transcribir una fórmula no necesita razonar a fondo. Con el nivel
+            // por defecto (medium) cada lectura tardaba ~35 s.
+            thinkingConfig: { thinkingLevel: process.env.GEMINI_THINKING_LEVEL || 'low' },
+          },
+        }),
+      },
+    );
+
+    if (!response.ok) {
+      let detail = `Error de Gemini (${response.status}).`;
+      try {
+        const errorBody = (await response.json()) as { error?: { message?: string } };
+        if (errorBody.error?.message) detail = errorBody.error.message;
+      } catch {
+        // sin detalle adicional
+      }
+      console.error('Gemini error', model, response.status, detail);
+      if (/API key not valid|API_KEY_INVALID/.test(detail)) {
+        detail = 'La clave de Gemini configurada en Vercel no es válida.';
+      }
+      return { model, error: detail, retryable: response.status === 429 || response.status >= 500 };
+    }
+
+    const body = (await response.json()) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    };
+    const text = body.candidates?.[0]?.content?.parts?.map((part) => part.text ?? '').join('') ?? '';
+    return { model, text };
+  } catch (error) {
+    const timedOut = controller.signal.aborted;
+    console.error('Gemini fetch failed', model, timedOut ? 'timeout' : error);
+    return {
+      model,
+      error: timedOut ? 'Gemini tardó demasiado en responder. Inténtalo de nuevo.' : 'No se pudo contactar con Gemini.',
+      retryable: true,
+    };
+  } finally {
+    clearTimeout(timer);
+  }
 }
