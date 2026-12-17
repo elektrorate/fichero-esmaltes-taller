@@ -183,7 +183,7 @@ export default function FiringCurveChart({ program, result }: Props) {
       <svg
         ref={svgRef}
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-        className="w-full touch-none select-none"
+        className="w-full touch-pan-y select-none"
         onMouseMove={handleMove}
         onMouseLeave={() => setHover(null)}
         role="img"

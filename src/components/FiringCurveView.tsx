@@ -429,7 +429,7 @@ try {
 
       {/* Selector de presets */}
       <section className="rounded-[20px] border border-white/70 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold tracking-tight text-[#1F2933]">Selector de programas y presets</h3>
           {draft.kind === 'system' ? (
             <span className="rounded-full bg-[#F4F4F2] px-3 py-1 text-xs text-[#85929E]">Preset del sistema</span>
@@ -558,15 +558,15 @@ try {
       </section>
 
       {/* Tabla de segmentos + Gráfica */}
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid gap-5 [&>*]:min-w-0 xl:grid-cols-2">
         <section className="rounded-[20px] border border-white/70 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
-          <div className="mb-3 flex items-center justify-between">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold tracking-tight text-[#1F2933]">Segmentos</h3>
             <div className="flex items-center gap-2">
-              <button onClick={() => addSegment('ramp')} className="flex items-center gap-1 rounded-xl border border-[#E4E4E2] px-3 py-1.5 text-xs font-medium hover:bg-[#F7F7F5]">
+              <button onClick={() => addSegment('ramp')} className="flex min-h-9 items-center gap-1 rounded-xl border border-[#E4E4E2] px-3 py-1.5 text-xs font-medium hover:bg-[#F7F7F5]">
                 <Plus size={14} /> Rampa
               </button>
-              <button onClick={() => addSegment('hold')} className="flex items-center gap-1 rounded-xl border border-[#E4E4E2] px-3 py-1.5 text-xs font-medium hover:bg-[#F7F7F5]">
+              <button onClick={() => addSegment('hold')} className="flex min-h-9 items-center gap-1 rounded-xl border border-[#E4E4E2] px-3 py-1.5 text-xs font-medium hover:bg-[#F7F7F5]">
                 <Plus size={14} /> Meseta
               </button>
             </div>
@@ -622,7 +622,7 @@ try {
                                 updateSegment(s.id, { type: 'ramp', targetTemp: roundedUp(t + 50), rate: 100 });
                               }
                             }}
-                            className="rounded-lg border border-[#E4E4E2] bg-[#F7F7F5] px-2 py-1 text-xs outline-none focus:border-[#2D3436]"
+                            className="min-h-9 rounded-lg border border-[#E4E4E2] bg-[#F7F7F5] px-2 py-1 text-xs outline-none focus:border-[#2D3436]"
                           >
                             <option value="ramp">Rampa</option>
                             <option value="hold">Meseta</option>
@@ -670,16 +670,16 @@ try {
                         </td>
                         <td className="py-1.5 text-right">
                           <div className="flex items-center justify-end gap-0.5">
-                            <button onClick={() => duplicateSegment(s.id)} title="Duplicar" className="rounded p-1 text-[#B2BEC3] hover:text-[#2D3436]">
+                            <button onClick={() => duplicateSegment(s.id)} title="Duplicar" className="rounded p-2 text-[#B2BEC3] lg:p-1 hover:text-[#2D3436]">
                               <Copy size={13} />
                             </button>
-                            <button onClick={() => moveSegment(s.id, -1)} title="Subir" className="rounded p-1 text-[#B2BEC3] hover:text-[#2D3436]">
+                            <button onClick={() => moveSegment(s.id, -1)} title="Subir" className="rounded p-2 text-[#B2BEC3] lg:p-1 hover:text-[#2D3436]">
                               <ChevronUp size={14} />
                             </button>
-                            <button onClick={() => moveSegment(s.id, 1)} title="Bajar" className="rounded p-1 text-[#B2BEC3] hover:text-[#2D3436]">
+                            <button onClick={() => moveSegment(s.id, 1)} title="Bajar" className="rounded p-2 text-[#B2BEC3] lg:p-1 hover:text-[#2D3436]">
                               <ChevronDown size={14} />
                             </button>
-                            <button onClick={() => removeSegment(s.id)} title="Eliminar" className="rounded p-1 text-[#B2BEC3] hover:text-red-500">
+                            <button onClick={() => removeSegment(s.id)} title="Eliminar" className="rounded p-2 text-[#B2BEC3] lg:p-1 hover:text-red-500">
                               <Trash2 size={13} />
                             </button>
                           </div>
@@ -711,14 +711,14 @@ try {
         </section>
 
         <section className="rounded-[20px] border border-white/70 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
-          <div className="mb-3 flex items-center justify-between">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold tracking-tight text-[#1F2933]">Gráfica</h3>
             {/* Cono Orton */}
             <div className="flex items-center gap-2">
               <select
                 value={draft.cone || ''}
                 onChange={(e) => setDraft({ ...draft, cone: e.target.value || undefined })}
-                className="rounded-lg border border-[#E4E4E2] bg-[#F7F7F5] px-2 py-1 text-xs outline-none focus:border-[#2D3436]"
+                className="min-h-9 rounded-lg border border-[#E4E4E2] bg-[#F7F7F5] px-2 py-1 text-xs outline-none focus:border-[#2D3436]"
                 aria-label="Cono Orton de referencia"
               >
                 <option value="">Sin cono</option>
@@ -731,7 +731,7 @@ try {
               <select
                 value={draft.ortonRate || 150}
                 onChange={(e) => setDraft({ ...draft, ortonRate: Number(e.target.value) })}
-                className="rounded-lg border border-[#E4E4E2] bg-[#F7F7F5] px-2 py-1 text-xs outline-none focus:border-[#2D3436]"
+                className="min-h-9 rounded-lg border border-[#E4E4E2] bg-[#F7F7F5] px-2 py-1 text-xs outline-none focus:border-[#2D3436]"
                 aria-label="Velocidad de referencia Orton"
               >
                 {ORTON_RATE_OPTIONS.map((r) => (
@@ -753,7 +753,7 @@ try {
       </div>
 
       {/* Métricas + Advertencias */}
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-5 [&>*]:min-w-0 lg:grid-cols-2">
         <section className="rounded-[20px] border border-white/70 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
           <h3 className="mb-3 text-sm font-semibold tracking-tight text-[#1F2933]">Métricas</h3>
           <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
@@ -920,7 +920,7 @@ function ConfirmDialog({ confirm, onDismiss, onConfirm, extra }: ConfirmDialogPr
   if (!confirm) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-[28px] bg-white p-7 shadow-xl">
+      <div className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[28px] bg-white p-5 shadow-xl sm:p-7">
         <div className="mb-4 flex items-center justify-between">
           <h4 className="text-lg font-semibold tracking-tight">{confirm.title}</h4>
           <button onClick={onDismiss} className="text-[#B2BEC3] hover:text-[#2D3436]" aria-label="Cerrar">

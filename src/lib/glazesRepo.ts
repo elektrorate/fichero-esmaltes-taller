@@ -32,7 +32,6 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore';
 import { auth, db, getGlazeStorage } from './firebase';
-import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { findConflictingFields, buildComparableGlaze } from './concurrency';
 import type { Comment, Glaze, GlazeStatus } from '../types';
 
@@ -557,8 +556,9 @@ export const commentsRepo = {
  * Firestore (y dentro de cada copia) y hacía ineludible el límite de 1 MiB.
  */
 export async function uploadGlazeImage(file: Blob, path: string): Promise<string | null> {
-  const storage = getGlazeStorage();
-  if (!storage) return null;
+  const resolved = await getGlazeStorage();
+  if (!resolved) return null;
+  const { storage, mod: { getDownloadURL, ref, uploadBytes } } = resolved;
 
   // Una subida que se queda colgada por la red dejaría la ficha en
   // "Subiendo..." indefinidamente. Con límite de tiempo se cae al data-URL y

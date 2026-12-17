@@ -70,7 +70,7 @@ export default function ConflictModal({
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="conflict-title"
-          className="flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-[28px] bg-white shadow-xl"
+          className="flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden rounded-[28px] bg-white shadow-xl"
         >
           <div className="flex items-start justify-between border-b border-[#F4F4F2] px-6 py-5">
             <div className="flex gap-3">

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('./firebase', () => ({ auth: { currentUser: null }, db: {}, getGlazeStorage: () => null }));
+vi.mock('./firebase', () => ({ auth: { currentUser: null }, db: {}, getGlazeStorage: async () => null }));
 
 import { serverTimestamp, Timestamp } from 'firebase/firestore';
 import { createdAtForWrite, formatDate, sanitizeFirestore, toMillis } from './glazesRepo';
