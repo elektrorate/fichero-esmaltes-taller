@@ -135,12 +135,12 @@ export default function Dashboard({ onNavigate, profile }: DashboardProps) {
   }, [activity, derivedRecent, onNavigate]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-8">
       {stats.lowInventory.length > 0 && (
         <motion.div 
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-[24px] bg-red-50 border border-red-100 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm"
+          className="rounded-[24px] bg-red-50 border border-red-100 p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm"
         >
           <div className="flex items-start md:items-center gap-4">
             <div className="rounded-full bg-red-100 p-3 text-red-600 shrink-0">
@@ -162,14 +162,14 @@ export default function Dashboard({ onNavigate, profile }: DashboardProps) {
         </motion.div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
         {cards.map((card, i) => (
           <motion.div
             key={card.label}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.1 }}
-            className="rounded-[24px] bg-white p-6 shadow-sm"
+            className="rounded-[24px] bg-white p-4 shadow-sm sm:p-6"
           >
             <div className="flex items-center justify-between">
               <div className={card.bg + " rounded-xl p-2.5"}>
@@ -177,40 +177,40 @@ export default function Dashboard({ onNavigate, profile }: DashboardProps) {
               </div>
             </div>
             <div className="mt-4">
-              <p className="text-sm font-medium text-[#636E72]">{card.label}</p>
+              <p className="text-xs font-medium text-[#636E72] sm:text-sm">{card.label}</p>
               <h4 className="mt-1 text-2xl font-semibold tracking-tight">{card.value}</h4>
             </div>
           </motion.div>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:gap-8 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-6">
-          <div className="rounded-[24px] bg-white p-8 shadow-sm">
+          <div className="rounded-[24px] bg-white p-5 shadow-sm sm:p-8">
             <h3 className="text-lg font-semibold tracking-tight">Últimas Fichas Modificadas</h3>
             <div className="mt-6 space-y-4">
               {historyRows.length > 0 ? historyRows.map((row) => (
                 <div 
                   key={row.key} 
                   onClick={() => row.onOpen?.()}
-                  className="group flex cursor-pointer items-center gap-4 rounded-2xl p-3 transition-all hover:bg-[#F7F7F5]"
+                  className="group -mx-2 flex cursor-pointer items-center gap-3 rounded-2xl p-2 transition-all hover:bg-[#F7F7F5] sm:mx-0 sm:gap-4 sm:p-3"
                 >
                   {row.image ? (
                     <img
                       src={row.image}
-                      className="h-14 w-14 rounded-xl object-cover"
+                      className="h-12 w-12 shrink-0 rounded-xl object-cover sm:h-14 sm:w-14"
                       alt={row.name}
                       loading="lazy"
                     />
                   ) : (
-                    <div className="h-14 w-14 shrink-0 rounded-xl bg-[#F4F4F2]" aria-hidden="true" />
+                    <div className="h-12 w-12 shrink-0 rounded-xl bg-[#F4F4F2] sm:h-14 sm:w-14" aria-hidden="true" />
                   )}
                   <div className="flex-1 min-w-0">
-                    <h5 className="text-sm font-semibold truncate">{row.name}</h5>
+                    <h5 className="text-sm font-semibold leading-snug line-clamp-2 sm:truncate">{row.name}</h5>
                     <p className="text-xs text-[#636E72] truncate">{row.subtitle}</p>
                   </div>
                   <div className="text-right shrink-0">
-                    <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${badgeToneClass[row.badge.tone]}`}>
+                    <span className={`inline-block max-w-[7.5rem] truncate rounded-full px-2 py-1 align-middle text-[9px] font-bold uppercase tracking-wider sm:max-w-none sm:px-2.5 sm:text-[10px] ${badgeToneClass[row.badge.tone]}`}>
                       {row.badge.label}
                     </span>
                     <p className="mt-1 text-[10px] text-[#B2BEC3]">{row.date}</p>
@@ -224,7 +224,7 @@ export default function Dashboard({ onNavigate, profile }: DashboardProps) {
         </div>
 
         <div className="space-y-6">
-          <div className="rounded-[24px] bg-white p-8 shadow-sm">
+          <div className="rounded-[24px] bg-white p-5 shadow-sm sm:p-8">
             <h3 className="text-lg font-semibold tracking-tight">Distribución</h3>
             <div className="mt-6 space-y-4">
               {finishDistribution.length === 0 && (

@@ -268,7 +268,7 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="flex h-screen w-full items-center justify-center bg-[#F7F7F5]">
+      <div className="flex h-dvh w-full items-center justify-center bg-[#F7F7F5]">
         <Loader2 className="h-8 w-8 animate-spin text-[#2D3436]" />
       </div>
     );
@@ -276,11 +276,11 @@ export default function App() {
 
   if (!user) {
     return (
-      <div className="flex h-screen w-full flex-col items-center justify-center bg-[#F7F7F5] px-4">
+      <div className="flex min-h-dvh w-full flex-col items-center justify-center bg-[#F7F7F5] px-4 py-8">
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-md space-y-8 rounded-[24px] bg-white p-10 shadow-sm"
+          className="w-full max-w-md space-y-8 rounded-[24px] bg-white p-6 shadow-sm sm:p-10"
         >
           <div className="text-center">
             <h1 className="font-sans text-3xl font-semibold tracking-tight text-[#2D3436]">
@@ -320,6 +320,8 @@ export default function App() {
     { id: 'settings', label: 'Inventario', icon: Settings },
   ];
 
+  const isListView = currentView === 'repository' || currentView === 'draft-tests' || currentView === 'formuladas' || currentView === 'inventory-alerts';
+
   const filteredNavItems = navItems.filter(item => !item.roles || (profile && item.roles.includes(profile.role)));
   const headerTitle = currentView === 'inventory-alerts'
     ? 'Inventario en Alerta'
@@ -328,7 +330,7 @@ export default function App() {
       : navItems.find(i => i.id === currentView)?.label || 'Detalle';
 
   return (
-    <div className="flex h-screen w-full bg-[#F7F7F5] text-[#2D3436]">
+    <div className="flex h-dvh w-full bg-[#F7F7F5] text-[#2D3436]">
       {isSidebarOpen && (
         <button
           onClick={() => setIsSidebarOpen(false)}
@@ -345,19 +347,20 @@ export default function App() {
           isSidebarOpen && "lg:w-[280px]"
         )}
       >
-        <div className="flex h-20 items-center justify-between px-6">
+        <div className="flex h-16 shrink-0 items-center justify-between px-6 lg:h-20">
           {(isSidebarOpen || isDesktop) && (
             <span className="font-sans text-lg font-semibold tracking-tight">Esmaltes.</span>
           )}
           <button 
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className="rounded-lg p-1.5 hover:bg-[#F4F4F2]"
+            className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-[#F4F4F2]"
+            aria-label={isSidebarOpen ? 'Cerrar menú' : 'Abrir menú'}
           >
             {isSidebarOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1 px-3 py-4">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
           {filteredNavItems.map((item) => (
             <button
               key={item.id}
@@ -366,6 +369,7 @@ export default function App() {
                   return;
                 }
                 setCurrentView(item.id as View);
+                if (!isDesktop) setIsSidebarOpen(false);
                 if (item.id === 'create') {
                   setSelectedGlazeId(null);
                   setSelectedCopyIndex(null);
@@ -385,7 +389,7 @@ export default function App() {
           ))}
         </nav>
 
-        <div className="border-t border-[#E4E4E2] p-4">
+        <div className="border-t border-[#E4E4E2] p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <div className={cn("flex items-center gap-3", !isSidebarOpen && "justify-center lg:justify-center")}>
             <img 
               src={profile?.photoURL || "https://picsum.photos/seed/user/40/40"} 
@@ -396,10 +400,11 @@ export default function App() {
               <div className="flex-1 overflow-hidden">
                 <p className="truncate text-sm font-medium">{profile?.displayName}</p>
                 <p className="truncate text-xs text-[#636E72] capitalize">{profile?.role}</p>
+                <p className="font-mono text-[10px] text-[#B4B4B0] lg:hidden">v{__BUILD_SHA__}</p>
               </div>
             )}
             {(isSidebarOpen || isDesktop) && (
-              <button onClick={handleLogout} className="rounded-lg p-1.5 text-[#636E72] hover:bg-[#F4F4F2] hover:text-red-500">
+              <button onClick={handleLogout} aria-label="Cerrar sesión" className="flex h-10 w-10 items-center justify-center rounded-lg text-[#636E72] hover:bg-[#F4F4F2] hover:text-red-500">
                 <LogOut size={18} />
               </button>
             )}
@@ -409,17 +414,19 @@ export default function App() {
 
       {/* Main Content */}
       <main className="flex-1 overflow-y-auto">
-        <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-[#E4E4E2] bg-white/80 px-4 backdrop-blur-md lg:h-20 lg:px-8">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-20 border-b border-[#E4E4E2] bg-white/80 backdrop-blur-md">
+          <div className="flex h-14 items-center justify-between gap-3 px-3 sm:px-4 lg:h-20 lg:px-8">
+          <div className="flex min-w-0 items-center gap-1 sm:gap-3">
             <button
               onClick={() => setIsSidebarOpen(true)}
-              className="rounded-lg p-1.5 hover:bg-[#F4F4F2] lg:hidden"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg hover:bg-[#F4F4F2] lg:hidden"
+              aria-label="Abrir menú"
             >
               <Menu size={20} />
             </button>
-            <h2 className="text-base font-semibold tracking-tight lg:text-xl">{headerTitle}</h2>
+            <h2 className="truncate text-base font-semibold tracking-tight lg:text-xl">{headerTitle}</h2>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex shrink-0 items-center gap-4">
             <div className="relative hidden md:block">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a168a]" />
               <input 
@@ -433,7 +440,8 @@ export default function App() {
             <button 
               onClick={toggleFilterMenu}
               className={cn(
-                "flex h-10 items-center gap-2 rounded-xl border px-4 text-sm font-medium transition-all relative",
+                "flex h-10 items-center gap-2 rounded-xl border px-3 text-sm font-medium transition-all relative sm:px-4",
+                !isListView && "max-md:hidden",
                 isFilterMenuOpen || Object.keys(activeFilters).length > 0 
                   ? "border-[#2D3436] bg-[#2D3436] text-white" 
                   : "border-[#E4E4E2] hover:bg-[#F7F7F5] bg-white text-[#2D3436]"
@@ -449,15 +457,25 @@ export default function App() {
             </button>
             <AnimatePresence>
               {isFilterMenuOpen && (
+                <button
+                  key="filters-backdrop"
+                  type="button"
+                  aria-label="Cerrar filtros"
+                  onClick={() => setIsFilterMenuOpen(false)}
+                  className="fixed inset-0 z-40 h-dvh w-screen cursor-default bg-black/20 md:hidden"
+                />
+              )}
+              {isFilterMenuOpen && (
                 <motion.div 
+                  key="filters-panel"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95 }}
-                  className="absolute right-8 top-20 z-50 w-80 rounded-[24px] border border-[#E4E4E2] bg-white p-6 shadow-xl"
+                  className="fixed inset-x-3 top-16 z-50 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-[24px] border border-[#E4E4E2] bg-white p-5 shadow-xl md:absolute md:inset-x-auto md:right-8 md:top-20 md:max-h-none md:w-80 md:overflow-visible md:p-6"
                 >
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="font-semibold tracking-tight">Filtros Activos</h3>
-                    <button onClick={() => setIsFilterMenuOpen(false)} className="text-[#8a168a] hover:text-[#2D3436]">
+                    <button onClick={() => setIsFilterMenuOpen(false)} aria-label="Cerrar filtros" className="-mr-2 flex h-10 w-10 items-center justify-center text-[#8a168a] hover:text-[#2D3436]">
                       <X size={18} />
                     </button>
                   </div>
@@ -468,7 +486,7 @@ export default function App() {
                       <select 
                         value={pendingFilters.color || ''}
                         onChange={(e) => updatePendingFilter('color', e.target.value)}
-                        className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2 text-sm outline-none focus:border-[#2D3436]"
+                        className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2.5 text-sm outline-none focus:border-[#2D3436]"
                       >
                         <option value="">Cualquier Color</option>
                         {FILTER_OPTIONS.colors.map(c => <option key={c} value={c}>{c}</option>)}
@@ -480,7 +498,7 @@ export default function App() {
                       <select 
                         value={pendingFilters.finish || ''}
                         onChange={(e) => updatePendingFilter('finish', e.target.value)}
-                        className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2 text-sm outline-none focus:border-[#2D3436]"
+                        className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2.5 text-sm outline-none focus:border-[#2D3436]"
                       >
                         <option value="">Cualquier Acabado</option>
                         {FILTER_OPTIONS.finishes.map(c => <option key={c} value={c}>{c}</option>)}
@@ -492,7 +510,7 @@ export default function App() {
                       <select 
                         value={pendingFilters.texture || ''}
                         onChange={(e) => updatePendingFilter('texture', e.target.value)}
-                        className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2 text-sm outline-none focus:border-[#2D3436]"
+                        className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2.5 text-sm outline-none focus:border-[#2D3436]"
                       >
                         <option value="">Cualquier Textura</option>
                         {FILTER_OPTIONS.textures.map(c => <option key={c} value={c}>{c}</option>)}
@@ -504,7 +522,7 @@ export default function App() {
                       <select 
                         value={pendingFilters.chemicalFamily || ''}
                         onChange={(e) => updatePendingFilter('chemicalFamily', e.target.value)}
-                        className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2 text-sm outline-none focus:border-[#2D3436]"
+                        className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2.5 text-sm outline-none focus:border-[#2D3436]"
                       >
                         <option value="">Cualquier Familia</option>
                         {FILTER_OPTIONS.families.map(c => <option key={c} value={c}>{c}</option>)}
@@ -516,7 +534,7 @@ export default function App() {
                       <select 
                         value={pendingFilters.status || ''}
                         onChange={(e) => updatePendingFilter('status', e.target.value)}
-                        className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2 text-sm outline-none focus:border-[#2D3436]"
+                        className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2.5 text-sm outline-none focus:border-[#2D3436]"
                       >
                         <option value="">Todos los Registros</option>
                         {FILTER_OPTIONS.statuses.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
@@ -528,16 +546,16 @@ export default function App() {
                     <div className="flex items-center gap-2">
                     <button 
                       onClick={applyFilters}
-                      className="flex-1 rounded-xl bg-[#2D3436] py-2 text-sm font-medium text-white hover:bg-[#000] transition-all"
+                      className="flex-1 rounded-xl bg-[#2D3436] py-2.5 text-sm font-medium text-white hover:bg-[#000] transition-all"
                     >
-                      Go
+                      Aplicar
                     </button>
                      <button 
                       onClick={() => {
                         setPendingFilters({});
                         setActiveFilters({});
                       }}
-                      className="flex-1 rounded-xl py-2 text-sm font-medium text-[#636E72] hover:bg-[#F4F4F2] transition-all"
+                      className="flex-1 rounded-xl py-2.5 text-sm font-medium text-[#636E72] hover:bg-[#F4F4F2] transition-all"
                     >
                       Limpiar Filtros
                     </button>
@@ -547,9 +565,26 @@ export default function App() {
               )}
             </AnimatePresence>
           </div>
+          </div>
+          {isListView && (
+            <div className="px-3 pb-3 sm:px-4 md:hidden">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a168a]" />
+                <input
+                  type="search"
+                  enterKeyHint="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Buscar por nombre, código o color..."
+                  aria-label="Buscar esmaltes"
+                  className="h-11 w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] pl-10 pr-4 text-sm outline-none transition-all focus:border-[#2D3436] focus:bg-white"
+                />
+              </div>
+            </div>
+          )}
         </header>
 
-        <div className="p-4 lg:p-8">
+        <div className="p-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-4 lg:p-8">
           <AnimatePresence mode="wait">
             <motion.div
               key={`${currentView}-${selectedGlazeId ?? 'new'}-${createNonce}`}
@@ -655,7 +690,7 @@ export default function App() {
       {/* Identificador de build. Si un arreglo parece no tener efecto, este
           código dice si el navegador tiene la versión desplegada o una copia
           cacheada anterior. */}
-      <div className="pointer-events-none fixed bottom-1 right-2 z-20 select-none font-mono text-[10px] text-[#B4B4B0]">
+      <div className="pointer-events-none fixed bottom-1 right-2 z-20 hidden select-none font-mono text-[10px] text-[#B4B4B0] lg:block">
         v{__BUILD_SHA__}
       </div>
     </div>

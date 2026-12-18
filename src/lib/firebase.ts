@@ -7,7 +7,6 @@ import {
   doc,
   getDocFromServer,
 } from 'firebase/firestore';
-import { getStorage } from 'firebase/storage';
 import firebaseConfig from '@/firebase-applet-config.json';
 
 const app = initializeApp(firebaseConfig);
@@ -21,19 +20,20 @@ export const db = initializeFirestore(app, {
   localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
 });
 
-// Storage se resuelve de forma perezosa. Si el proyecto no lo tiene
-// habilitado, `getStorage` lanzaría aquí y, al importarse este módulo desde
-// la capa de datos, tumbaría la app entera. Con este envoltorio la
+// Storage se resuelve de forma perezosa y su librería (~30 kB comprimidos) se
+// descarga solo al subir una foto, no al abrir la app. Si el proyecto no lo
+// tiene habilitado, `getStorage` lanzaría y, con este envoltorio, la
 // excepción queda atrapada y `uploadGlazeImage` cae al data-URL local.
-let cachedStorage: ReturnType<typeof getStorage> | null | undefined;
+type StorageModule = typeof import('firebase/storage');
+let cachedStorage: Promise<{ storage: ReturnType<StorageModule['getStorage']>; mod: StorageModule } | null> | undefined;
 export function getGlazeStorage() {
   if (cachedStorage === undefined) {
-    try {
-      cachedStorage = getStorage(app);
-    } catch (error) {
-      console.warn('Firebase Storage no disponible, las imágenes se guardarán incrustadas:', error);
-      cachedStorage = null;
-    }
+    cachedStorage = import('firebase/storage')
+      .then((mod) => ({ storage: mod.getStorage(app), mod }))
+      .catch((error) => {
+        console.warn('Firebase Storage no disponible, las imágenes se guardarán incrustadas:', error);
+        return null;
+      });
   }
   return cachedStorage;
 }

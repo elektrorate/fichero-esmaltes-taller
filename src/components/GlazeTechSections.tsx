@@ -39,7 +39,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-[32px] bg-white p-8 shadow-sm">
+    <div className="rounded-[24px] bg-white p-5 shadow-sm sm:rounded-[32px] sm:p-8">
       <div className="flex items-center gap-2 border-b border-[#F4F4F2] pb-5">
         <Icon size={18} className="text-[#8a168a]" />
         <h3 className="text-lg font-semibold tracking-tight">{title}</h3>

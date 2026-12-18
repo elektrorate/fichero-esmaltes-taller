@@ -35,7 +35,7 @@ export default function RecalculoModal({ open, recipe, onClose, onApply, saving 
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-[28px] bg-white shadow-xl"
+            className="flex max-h-[88dvh] w-full max-w-2xl flex-col overflow-hidden rounded-[28px] bg-white shadow-xl"
           >
             <div className="flex items-center justify-between border-b border-[#F4F4F2] px-6 py-4">
               <div>

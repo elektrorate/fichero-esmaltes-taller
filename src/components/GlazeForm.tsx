@@ -66,7 +66,7 @@ const AmountInput = ({
         onCommit(parseAmountInput(draft));
         setDraft(null);
       }}
-      className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-4 py-2.5 text-sm outline-none focus:border-[#2D3436] focus:bg-white sm:w-24"
+      className="w-20 rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2.5 text-right text-sm outline-none focus:border-[#2D3436] focus:bg-white sm:w-24 sm:px-4"
       placeholder="0.0"
     />
   );
@@ -1843,172 +1843,16 @@ export default function GlazeForm({ glazeId, initialCopyIndex = null, onCancel, 
   const copySelectorIndexes = showOnlyActiveVersion && activeCopyIndex >= 0 ? [activeCopyIndex] : [0, 1, 2];
   const storedCopies = getStoredCopies();
 
-  return (
-    <form onSubmit={handleSubmit} className="space-y-8">
-      {loadError && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
-          {loadError}
-        </div>
-      )}
-      <div className="space-y-4">
-        <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
-        <div>
-          <h3 className="text-2xl font-semibold tracking-tight">{glazeId ? 'Editar Esmalte' : 'Nueva Ficha Técnica'}</h3>
-          <p className="text-sm text-[#636E72]">Completa los datos técnicos del laboratorio.</p>
-        </div>
-        {glazeId && (
-          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E4E4E2] bg-white p-2 shadow-sm">
-            {(
-              <button
-                type="button"
-                onClick={selectOriginal}
-                className={cn(
-                  "rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-wide transition-all",
-                  activeCopyIndex === -1 ? "bg-[#2D3436] text-white" : "text-[#636E72] hover:bg-[#F7F7F5] hover:text-[#2D3436]"
-                )}
-              >
-                Original
-              </button>
-            )}
-            {copySelectorIndexes.map((index) => {
-              const copy = storedCopies[index];
-              return (
-              <button
-                key={copy?.copyId || index}
-                type="button"
-                disabled={!copy}
-                onClick={() => selectCopy(index)}
-                className={cn(
-                  "rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-wide transition-all",
-                  activeCopyIndex === index ? "bg-[#8a168a] text-white" : "text-[#636E72] hover:bg-[#F7F7F5] hover:text-[#2D3436]",
-                  !copy && "cursor-not-allowed opacity-40 hover:bg-transparent hover:text-[#636E72]"
-                )}
-              >
-                Copia {index + 1}
-              </button>
-              );
-            })}
-          </div>
-        )}
-        </div>
-
-        <div className="flex flex-col gap-3 xl:flex-row xl:items-start xl:justify-between">
-          <div className="flex flex-wrap gap-3">
-          <div className="flex min-w-[280px] flex-1 flex-col gap-2 sm:max-w-[520px]">
-            <DataNoticeBanner notice={dataNotice} onDismiss={() => setDataNotice(null)} />
-<div className="flex overflow-hidden rounded-xl border border-red-200 bg-white shadow-sm">
-              <input
-                type="url"
-                value={sourceUrl}
-                onChange={(event) => {
-                  setSourceUrl(event.target.value);
-                  setSourceError('');
-                }}
-                placeholder="Pega una URL de receta Glazy..."
-                className="min-w-0 flex-1 px-4 py-2.5 text-sm outline-none"
-              />
-              <button
-                type="button"
-                onClick={loadSourceFormula}
-                disabled={sourceLoading}
-                className="flex shrink-0 items-center gap-2 bg-red-600 px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-white transition-all hover:bg-red-700 disabled:opacity-70"
-              >
-                {sourceLoading ? <Spinner className="h-4 w-4 animate-spin" /> : <FileInput size={18} />}
-                Cargar 1 fórmula Glazy
-              </button>
-            </div>
-            {sourceError && (
-              <p className="text-xs font-medium text-red-600">{sourceError}</p>
-            )}
-            {bulkImportMessage && (
-              <p className="text-xs font-medium text-[#636E72]">{bulkImportMessage}</p>
-            )}
-            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E4E4E2] bg-white px-4 py-2 text-xs font-bold uppercase tracking-wide text-[#2D3436] transition-all hover:border-[#2D3436] hover:bg-[#F7F7F5]">
-              {bulkImporting ? <Spinner className="h-4 w-4 animate-spin" /> : <Upload size={16} />}
-Subir Excel (URLs o tablas)
-              <input
-                type="file"
-                accept=".xlsx,.xls,.csv,.tsv"
-                className="hidden"
-                disabled={bulkImporting}
-                onChange={handleBulkSourceImport}
-              />
-            </label>
-            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E4E4E2] bg-white px-4 py-2 text-xs font-bold uppercase tracking-wide text-[#8a168a] transition-all hover:border-[#8a168a] hover:bg-[#FAF5FA]">
-              {imageExtracting ? <Spinner className="h-4 w-4 animate-spin" /> : <ImageIcon size={16} />}
-              {imageExtracting ? 'Leyendo fórmula con IA...' : 'Subir imagen y leer fórmula (IA)'}
-              <input
-                ref={imageInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                disabled={imageExtracting}
-                onChange={handleRecipeExtraction}
-              />
-            </label>
-            {imageError && (
-              <p className="text-xs font-medium text-red-600">{imageError}</p>
-            )}
-            {imageMessage && (
-              <p className="text-xs font-medium text-[#636E72]">{imageMessage}</p>
-            )}
-          </div>
-          </div>
-          <div className="flex flex-wrap justify-end gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              if (dirty) {
-                const confirmed = window.confirm(
-                  'Tienes cambios sin guardar. ¿Quieres cerrar la ficha sin guardar?',
-                );
-                if (!confirmed) return;
-              }
-              onCancel();
-            }}
-            className="rounded-xl border border-[#E4E4E2] px-6 py-2.5 text-sm font-medium hover:bg-white"
-          >
-            Cerrar
-          </button>
-          {glazeId && (
-            <button
-              type="button"
-              onClick={handleDuplicate}
-              disabled={duplicating || loading || storedCopies.length >= 3}
-              className="flex items-center gap-2 rounded-xl border border-[#E4E4E2] bg-white px-6 py-2.5 text-sm font-medium text-[#2D3436] transition-all hover:border-[#2D3436] hover:bg-[#F7F7F5] disabled:opacity-50"
-            >
-              {duplicating ? <Spinner className="h-4 w-4 animate-spin" /> : <Copy size={18} />}
-              {storedCopies.length >= 3 ? 'Máximo 3 copias' : 'Duplicar Ficha'}
-            </button>
-          )}
-          {glazeId && (activeCopyIndex >= 0 || canDeleteGlaze) && (
-            <button 
-              type="button" 
-              onClick={handleDelete}
-              disabled={deleting}
-              className="flex items-center gap-2 rounded-xl border border-red-200 px-6 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
-            >
-              {deleting ? <Spinner className="h-4 w-4 animate-spin" /> : <Trash2 size={18} />}
-              {activeCopyIndex >= 0 ? 'Eliminar Copia' : 'Eliminar'}
-            </button>
-          )}
-          {lastSaved && (
-            <span className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-700">
-              <CheckCircle2 size={18} />
-              Ficha guardada
-            </span>
-          )}
-          {flashMessage && (
-            <span className="flex items-center gap-2 rounded-xl bg-purple-50 px-4 py-2.5 text-sm font-medium text-purple-700">
-              <CheckCircle2 size={18} />
-              {flashMessage}
-            </span>
-          )}
+  // Botón «Guardar» y menú «Guardar en…». En escritorio va en la cabecera; en
+  // móvil en una barra fija abajo, para no tener que volver arriba del todo
+  // tras rellenar una ficha larga.
+  const renderSaveControls = (placement: 'up' | 'down') => (
+    <>
           <button 
             type="submit" 
             disabled={loading || codeDuplicate}
             title={`Guarda la ficha en la sección donde ya está. Usa el desplegable para cambiarla.`}
-            className="flex items-center gap-2 rounded-xl bg-[#2D3436] px-6 py-2.5 text-sm font-medium text-white hover:bg-black disabled:opacity-50"
+            className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#2D3436] px-6 py-2.5 text-sm font-medium text-white hover:bg-black disabled:opacity-50 lg:min-h-0 lg:flex-none"
           >
             {loading ? <Spinner className="h-4 w-4 animate-spin" /> : <Save size={18} />}
             Guardar Ficha
@@ -2018,11 +1862,12 @@ Subir Excel (URLs o tablas)
               type="button"
               onClick={() => setSaveMenuOpen((prev) => !prev)}
               title="Guardar en otra sección"
-              className="flex items-center gap-1 rounded-xl border border-[#E4E4E2] px-3 py-2.5 text-sm font-medium text-[#2D3436] hover:bg-[#F7F7F5]"
+              aria-label="Guardar en otra sección"
+              className="flex min-h-11 items-center gap-1 rounded-xl border border-[#E4E4E2] bg-white px-3 py-2.5 text-sm font-medium text-[#2D3436] hover:bg-[#F7F7F5] lg:min-h-0"
               aria-haspopup="menu"
               aria-expanded={saveMenuOpen}
             >
-              <ChevronDown size={16} />
+              <ChevronDown size={16} className={cn(placement === 'up' && 'rotate-180')} />
             </button>
             <AnimatePresence>
               {saveMenuOpen && (
@@ -2035,10 +1880,13 @@ Subir Excel (URLs o tablas)
                     onClick={() => setSaveMenuOpen(false)}
                   />
                   <motion.div
-                    initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                    initial={{ opacity: 0, y: placement === 'up' ? -8 : 8, scale: 0.98 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                    className="absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-2xl border border-[#E4E4E2] bg-white shadow-xl"
+                    exit={{ opacity: 0, y: placement === 'up' ? -8 : 8, scale: 0.98 }}
+                    className={cn(
+                      "absolute right-0 z-50 w-56 overflow-hidden rounded-2xl border border-[#E4E4E2] bg-white shadow-xl",
+                      placement === 'up' ? "bottom-full mb-2" : "top-full mt-2"
+                    )}
                     role="menu"
                   >
                     {saveMenuOptions.map((option) => (
@@ -2066,12 +1914,179 @@ Subir Excel (URLs o tablas)
               )}
             </AnimatePresence>
           </div>
+    </>
+  );
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-5 pb-24 sm:space-y-8 lg:pb-0">
+      {loadError && (
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
+          {loadError}
+        </div>
+      )}
+      <div className="space-y-4">
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+        <div>
+          <h3 className="text-2xl font-semibold tracking-tight">{glazeId ? 'Editar Esmalte' : 'Nueva Ficha Técnica'}</h3>
+          <p className="text-sm text-[#636E72]">Completa los datos técnicos del laboratorio.</p>
+        </div>
+        {glazeId && (
+          <div className="grid w-full grid-cols-4 items-center gap-1 rounded-2xl border border-[#E4E4E2] bg-white p-1.5 shadow-sm sm:flex sm:w-auto sm:flex-wrap sm:gap-2 sm:p-2">
+            {(
+              <button
+                type="button"
+                onClick={selectOriginal}
+                className={cn(
+                  "min-h-9 whitespace-nowrap rounded-xl px-2 py-2 text-[11px] font-bold uppercase tracking-wide transition-all sm:px-4 sm:text-xs",
+                  activeCopyIndex === -1 ? "bg-[#2D3436] text-white" : "text-[#636E72] hover:bg-[#F7F7F5] hover:text-[#2D3436]"
+                )}
+              >
+                Original
+              </button>
+            )}
+            {copySelectorIndexes.map((index) => {
+              const copy = storedCopies[index];
+              return (
+              <button
+                key={copy?.copyId || index}
+                type="button"
+                disabled={!copy}
+                onClick={() => selectCopy(index)}
+                className={cn(
+                  "min-h-9 whitespace-nowrap rounded-xl px-2 py-2 text-[11px] font-bold uppercase tracking-wide transition-all sm:px-4 sm:text-xs",
+                  activeCopyIndex === index ? "bg-[#8a168a] text-white" : "text-[#636E72] hover:bg-[#F7F7F5] hover:text-[#2D3436]",
+                  !copy && "cursor-not-allowed opacity-40 hover:bg-transparent hover:text-[#636E72]"
+                )}
+              >
+                Copia {index + 1}
+              </button>
+              );
+            })}
+          </div>
+        )}
+        </div>
+
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-start xl:justify-between">
+          <div className="flex flex-wrap gap-3">
+          <div className="flex w-full min-w-0 flex-1 flex-col gap-2 sm:min-w-[280px] sm:max-w-[520px]">
+            <DataNoticeBanner notice={dataNotice} onDismiss={() => setDataNotice(null)} />
+<div className="flex flex-col overflow-hidden rounded-xl border border-red-200 bg-white shadow-sm sm:flex-row">
+              <input
+                type="url"
+                value={sourceUrl}
+                onChange={(event) => {
+                  setSourceUrl(event.target.value);
+                  setSourceError('');
+                }}
+                placeholder="Pega una URL de receta Glazy..."
+                className="min-w-0 flex-1 px-4 py-3 text-sm outline-none sm:py-2.5"
+              />
+              <button
+                type="button"
+                onClick={loadSourceFormula}
+                disabled={sourceLoading}
+                className="flex shrink-0 items-center justify-center gap-2 bg-red-600 px-5 py-3 text-sm font-bold uppercase tracking-wide text-white transition-all hover:bg-red-700 disabled:opacity-70 sm:py-2.5"
+              >
+                {sourceLoading ? <Spinner className="h-4 w-4 animate-spin" /> : <FileInput size={18} />}
+                Cargar 1 fórmula Glazy
+              </button>
+            </div>
+            {sourceError && (
+              <p className="text-xs font-medium text-red-600">{sourceError}</p>
+            )}
+            {bulkImportMessage && (
+              <p className="text-xs font-medium text-[#636E72]">{bulkImportMessage}</p>
+            )}
+            <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E4E4E2] bg-white px-4 py-2 text-center text-xs font-bold uppercase tracking-wide text-[#2D3436] sm:min-h-0 transition-all hover:border-[#2D3436] hover:bg-[#F7F7F5]">
+              {bulkImporting ? <Spinner className="h-4 w-4 animate-spin" /> : <Upload size={16} />}
+Subir Excel (URLs o tablas)
+              <input
+                type="file"
+                accept=".xlsx,.xls,.csv,.tsv"
+                className="hidden"
+                disabled={bulkImporting}
+                onChange={handleBulkSourceImport}
+              />
+            </label>
+            <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E4E4E2] bg-white px-4 py-2 text-center text-xs font-bold uppercase tracking-wide text-[#8a168a] sm:min-h-0 transition-all hover:border-[#8a168a] hover:bg-[#FAF5FA]">
+              {imageExtracting ? <Spinner className="h-4 w-4 animate-spin" /> : <ImageIcon size={16} />}
+              {imageExtracting ? 'Leyendo fórmula con IA...' : 'Subir imagen y leer fórmula (IA)'}
+              <input
+                ref={imageInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                disabled={imageExtracting}
+                onChange={handleRecipeExtraction}
+              />
+            </label>
+            {imageError && (
+              <p className="text-xs font-medium text-red-600">{imageError}</p>
+            )}
+            {imageMessage && (
+              <p className="text-xs font-medium text-[#636E72]">{imageMessage}</p>
+            )}
+          </div>
+          </div>
+          <div className="flex flex-wrap gap-2 sm:gap-3 lg:justify-end">
+          <button
+            type="button"
+            onClick={() => {
+              if (dirty) {
+                const confirmed = window.confirm(
+                  'Tienes cambios sin guardar. ¿Quieres cerrar la ficha sin guardar?',
+                );
+                if (!confirmed) return;
+              }
+              onCancel();
+            }}
+            className="min-h-10 rounded-xl border border-[#E4E4E2] px-5 py-2.5 text-sm font-medium hover:bg-white sm:px-6"
+          >
+            Cerrar
+          </button>
+          {glazeId && (
+            <button
+              type="button"
+              onClick={handleDuplicate}
+              disabled={duplicating || loading || storedCopies.length >= 3}
+              className="flex min-h-10 items-center gap-2 rounded-xl border border-[#E4E4E2] bg-white px-4 py-2.5 text-sm font-medium text-[#2D3436] transition-all hover:border-[#2D3436] hover:bg-[#F7F7F5] disabled:opacity-50 sm:px-6"
+            >
+              {duplicating ? <Spinner className="h-4 w-4 animate-spin" /> : <Copy size={18} />}
+              {storedCopies.length >= 3 ? 'Máximo 3 copias' : 'Duplicar Ficha'}
+            </button>
+          )}
+          {glazeId && (activeCopyIndex >= 0 || canDeleteGlaze) && (
+            <button 
+              type="button" 
+              onClick={handleDelete}
+              disabled={deleting}
+              className="flex min-h-10 items-center gap-2 rounded-xl border border-red-200 px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 sm:px-6"
+            >
+              {deleting ? <Spinner className="h-4 w-4 animate-spin" /> : <Trash2 size={18} />}
+              {activeCopyIndex >= 0 ? 'Eliminar Copia' : 'Eliminar'}
+            </button>
+          )}
+          {lastSaved && (
+            <span className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-700">
+              <CheckCircle2 size={18} />
+              Ficha guardada
+            </span>
+          )}
+          {flashMessage && (
+            <span className="flex items-center gap-2 rounded-xl bg-purple-50 px-4 py-2.5 text-sm font-medium text-purple-700">
+              <CheckCircle2 size={18} />
+              {flashMessage}
+            </span>
+          )}
+          <div className="hidden items-center gap-3 lg:flex">
+            {renderSaveControls('down')}
+          </div>
         </div>
         </div>
       </div>
 
       {activeCopy && (
-        <div className="rounded-[24px] border border-[#8a168a]/20 bg-white p-6 shadow-sm">
+        <div className="rounded-[24px] border border-[#8a168a]/20 bg-white p-4 shadow-sm sm:p-6">
           <div className="flex flex-col gap-6 lg:flex-row">
             <div className="w-full overflow-hidden rounded-2xl bg-[#F7F7F5] lg:w-56">
               {activeCopy.mainImage ? (
@@ -2145,10 +2160,10 @@ Subir Excel (URLs o tablas)
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 sm:gap-8 lg:grid-cols-3">
         {/* Left Column: Info */}
         <div className="lg:col-span-2 space-y-8">
-          <div className="rounded-[24px] bg-white p-8 shadow-sm space-y-6">
+          <div className="rounded-[24px] bg-white p-5 shadow-sm sm:p-8 space-y-6">
             <div className="grid grid-cols-1 gap-6">
               <div className="space-y-2">
                 <label className="text-[13px] font-bold uppercase tracking-widest text-[#8a168a]">Nombre del Esmalte</label>
@@ -2300,7 +2315,7 @@ Subir Excel (URLs o tablas)
           </div>
 
           {/* Recipe Module */}
-          <div className="rounded-[24px] bg-white p-8 shadow-sm space-y-8">
+          <div className="rounded-[24px] bg-white p-5 shadow-sm sm:p-8 space-y-8">
             <div className="flex flex-col gap-4 border-b border-[#F4F4F2] pb-6 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h4 className="text-lg font-semibold tracking-tight">Módulo de Receta</h4>
@@ -2319,14 +2334,14 @@ Subir Excel (URLs o tablas)
                   <button 
                     type="button"
                     onClick={() => setCalcMode('percent')}
-                    className={cn("flex-1 rounded-lg px-4 py-1.5 text-xs font-medium transition-all sm:flex-none", calcMode === 'percent' ? "bg-white text-[#2D3436] shadow-sm" : "text-[#636E72]")}
+                    className={cn("min-h-9 flex-1 rounded-lg px-4 py-1.5 text-xs font-medium transition-all sm:flex-none", calcMode === 'percent' ? "bg-white text-[#2D3436] shadow-sm" : "text-[#636E72]")}
                   >
                     Porcentaje (%)
                   </button>
                   <button 
                     type="button"
                     onClick={() => setCalcMode('grams')}
-                    className={cn("flex-1 rounded-lg px-4 py-1.5 text-xs font-medium transition-all sm:flex-none", calcMode === 'grams' ? "bg-white text-[#2D3436] shadow-sm" : "text-[#636E72]")}
+                    className={cn("min-h-9 flex-1 rounded-lg px-4 py-1.5 text-xs font-medium transition-all sm:flex-none", calcMode === 'grams' ? "bg-white text-[#2D3436] shadow-sm" : "text-[#636E72]")}
                   >
                     Gramos (g)
                   </button>
@@ -2337,25 +2352,25 @@ Subir Excel (URLs o tablas)
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h5 className="text-xs font-bold uppercase tracking-widest text-[#2D3436]">Base Principal</h5>
-                <button type="button" onClick={() => addRecipeRow('base')} className="text-[#636E72] hover:text-[#2D3436]"><Plus size={18} /></button>
+                <button type="button" onClick={() => addRecipeRow('base')} aria-label="Añadir material" className="-mr-2 flex h-10 w-10 items-center justify-center text-[#636E72] hover:text-[#2D3436]"><Plus size={18} /></button>
               </div>
               <div className="space-y-2">
                 {formData.recipe?.base.map((item, idx) => (
-                  <div key={idx} className="flex flex-col gap-3 sm:flex-row">
+                  <div key={idx} className="flex items-center gap-2 sm:gap-3">
                     <AutocompleteInput 
                       value={item.material}
                       onChange={val => handleRecipeChange('base', idx, 'material', val)}
-                      wrapperClassName="flex-1"
-                      inputClassName="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-4 py-2.5 text-sm outline-none focus:border-[#2D3436] focus:bg-white" 
+                      wrapperClassName="min-w-0 flex-1"
+                      inputClassName="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2.5 text-sm outline-none focus:border-[#2D3436] focus:bg-white sm:px-4" 
                       placeholder="Materia prima"
                     />
-                    <div className="flex items-center gap-3 sm:w-auto">
+                    <div className="flex shrink-0 items-center gap-1 sm:gap-3">
                       <AmountInput
                         value={item.amount}
                         label={`Cantidad de ${item.material || 'material'}`}
                         onCommit={next => handleRecipeChange('base', idx, 'amount', next)}
                       />
-                      <button type="button" onClick={() => removeRecipeRow('base', idx)} className="text-[#B2BEC3] hover:text-red-500"><Trash2 size={16} /></button>
+                      <button type="button" onClick={() => removeRecipeRow('base', idx)} aria-label="Quitar material" className="flex h-10 w-9 items-center justify-center text-[#B2BEC3] hover:text-red-500 sm:w-auto"><Trash2 size={16} /></button>
                     </div>
                   </div>
                 ))}
@@ -2376,25 +2391,25 @@ Subir Excel (URLs o tablas)
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h5 className="text-xs font-bold uppercase tracking-widest text-[#2D3436]">Adicionales (Colorantes, Opacificantes...)</h5>
-                <button type="button" onClick={() => addRecipeRow('additional')} className="text-[#636E72] hover:text-[#2D3436]"><Plus size={18} /></button>
+                <button type="button" onClick={() => addRecipeRow('additional')} aria-label="Añadir material" className="-mr-2 flex h-10 w-10 items-center justify-center text-[#636E72] hover:text-[#2D3436]"><Plus size={18} /></button>
               </div>
               <div className="space-y-2">
                 {formData.recipe?.additional.map((item, idx) => (
-                  <div key={idx} className="flex flex-col gap-3 sm:flex-row">
+                  <div key={idx} className="flex items-center gap-2 sm:gap-3">
                     <AutocompleteInput 
                       value={item.material}
                       onChange={val => handleRecipeChange('additional', idx, 'material', val)}
-                      wrapperClassName="flex-1"
-                      inputClassName="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-4 py-2.5 text-sm outline-none focus:border-[#2D3436] focus:bg-white" 
+                      wrapperClassName="min-w-0 flex-1"
+                      inputClassName="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2.5 text-sm outline-none focus:border-[#2D3436] focus:bg-white sm:px-4" 
                       placeholder="Materia prima"
                     />
-                    <div className="flex items-center gap-3 sm:w-auto">
+                    <div className="flex shrink-0 items-center gap-1 sm:gap-3">
                       <AmountInput
                         value={item.amount}
                         label={`Cantidad de ${item.material || 'extra'}`}
                         onCommit={next => handleRecipeChange('additional', idx, 'amount', next)}
                       />
-                      <button type="button" onClick={() => removeRecipeRow('additional', idx)} className="text-[#B2BEC3] hover:text-red-500"><Trash2 size={16} /></button>
+                      <button type="button" onClick={() => removeRecipeRow('additional', idx)} aria-label="Quitar material" className="flex h-10 w-9 items-center justify-center text-[#B2BEC3] hover:text-red-500 sm:w-auto"><Trash2 size={16} /></button>
                     </div>
                   </div>
                 ))}
@@ -2407,7 +2422,7 @@ Subir Excel (URLs o tablas)
 
         {/* Right Column: Media & Status */}
         <div className="space-y-8">
-          <div className="rounded-[24px] bg-white p-8 shadow-sm space-y-6">
+          <div className="rounded-[24px] bg-white p-5 shadow-sm sm:p-8 space-y-6">
             <div className="flex items-center justify-between">
               <h4 className="text-[13px] font-bold uppercase tracking-widest text-[#8a168a]">Imagen Principal</h4>
               <label className="flex cursor-pointer items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#2D3436] hover:opacity-70 transition-all">
@@ -2460,7 +2475,7 @@ Subir Excel (URLs o tablas)
             </div>
           </div>
 
-          <div className="rounded-[24px] bg-white p-8 shadow-sm space-y-6">
+          <div className="rounded-[24px] bg-white p-5 shadow-sm sm:p-8 space-y-6">
             <div className="flex items-center justify-between">
               <h4 className="text-[13px] font-bold uppercase tracking-widest text-[#8a168a]">Galería de Fotos ({formData.gallery?.length || 0})</h4>
             </div>
@@ -2550,7 +2565,7 @@ Subir Excel (URLs o tablas)
             )}
           </div>
 
-          <div className="rounded-[24px] bg-[#2D3436] p-8 text-white shadow-sm space-y-4">
+          <div className="rounded-[24px] bg-[#2D3436] p-5 text-white sm:p-8 shadow-sm space-y-4">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest opacity-60">
               <Info size={14} />
               Consejo Técnico
@@ -2559,6 +2574,19 @@ Subir Excel (URLs o tablas)
               Recuerda que los adicionales no se suman al total base. El sistema los calcula de forma independiente para mantener la pureza de la fórmula.
             </p>
           </div>
+        </div>
+      </div>
+
+      {/* Barra fija de guardado en móvil/tablet */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E4E4E2] bg-white px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.04)] lg:hidden">
+        {(lastSaved || flashMessage) && (
+          <p className="mb-2 flex items-center justify-center gap-1.5 text-xs font-medium text-emerald-700">
+            <CheckCircle2 size={14} />
+            {flashMessage || 'Ficha guardada'}
+          </p>
+        )}
+        <div className="flex items-center gap-2">
+          {renderSaveControls('up')}
         </div>
       </div>
 

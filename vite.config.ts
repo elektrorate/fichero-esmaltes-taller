@@ -28,7 +28,7 @@ export default defineConfig(() => {
           // Firebase y React cambian poco: en su propio archivo quedan en la
           // caché del navegador entre despliegues de la app.
           manualChunks: {
-            firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore', 'firebase/storage'],
+            firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore'],
             react: ['react', 'react-dom'],
           },
         },

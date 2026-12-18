@@ -276,32 +276,70 @@ export default function AdminPanel() {
   if (loadError) return <div className="py-20 text-center text-red-600">No se pudo cargar el panel: {loadError}</div>;
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-center justify-between">
+    <div className="space-y-5 sm:space-y-8">
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-3">
-          <ShieldCheck className="text-[#2D3436]" />
+          <ShieldCheck className="shrink-0 text-[#2D3436]" />
           <h3 className="text-lg font-semibold tracking-tight">Gestión de Usuarios y Permisos</h3>
         </div>
-        <div className="flex gap-3">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-3">
           <button 
             onClick={seedExamples}
             disabled={isSubmitting}
-            className="flex items-center gap-2 rounded-xl border border-[#E4E4E2] px-4 py-2 text-sm font-medium text-[#636E72] hover:bg-[#F7F7F5] transition-all disabled:opacity-50"
+            className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#E4E4E2] px-3 py-2 text-sm font-medium text-[#636E72] hover:bg-[#F7F7F5] transition-all disabled:opacity-50 sm:min-h-0 sm:px-4"
           >
             <Database size={18} />
             Cargar Ejemplos
           </button>
           <button 
             onClick={() => setIsAddModalOpen(true)}
-            className="flex items-center gap-2 rounded-xl bg-[#2D3436] px-4 py-2 text-sm font-medium text-white hover:bg-black transition-all"
+            className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#2D3436] px-3 py-2 text-sm font-medium text-white hover:bg-black transition-all sm:min-h-0 sm:px-4"
           >
-            <UserPlus size={18} />
-            Asignar Rol a Nuevo Email
+            <UserPlus size={18} className="shrink-0" />
+            <span className="sm:hidden">Invitar</span>
+            <span className="hidden sm:inline">Asignar Rol a Nuevo Email</span>
           </button>
         </div>
       </div>
 
-      <div className="rounded-[32px] bg-white p-8 shadow-sm">
+      <div className="space-y-3 md:hidden">
+        {users.map((user) => (
+          <div key={user.uid} className="rounded-[24px] bg-white p-4 shadow-sm">
+            <div className="flex items-center gap-3">
+              <img src={user.photoURL || `https://picsum.photos/seed/${user.uid}/40/40`} className="h-10 w-10 shrink-0 rounded-full object-cover" alt="" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{user.displayName}</p>
+                <p className="break-all text-xs text-[#636E72]">{user.email}</p>
+              </div>
+            </div>
+            <div className="mt-3 flex items-center gap-2">
+              <select
+                value={user.role}
+                onChange={(e) => handleRoleChange(user.uid, e.target.value as UserRole)}
+                aria-label={`Rol de ${user.displayName}`}
+                className="min-h-10 min-w-0 flex-1 rounded-lg border border-[#E4E4E2] bg-white px-3 py-2 text-sm outline-none focus:border-[#2D3436]"
+              >
+                <option value="collaborator">Colaborador</option>
+                <option value="editor">Editor Técnico</option>
+                <option value="reviewer">Revisor</option>
+                <option value="admin">Administrador</option>
+              </select>
+              <button
+                type="button"
+                onClick={() => setUserToDelete(user)}
+                disabled={auth.currentUser?.uid === user.uid}
+                aria-label="Eliminar usuario"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-red-200 text-red-500 transition-all hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+                title={auth.currentUser?.uid === user.uid ? 'No puedes eliminar tu propio usuario' : 'Eliminar usuario'}
+              >
+                <Trash2 size={16} />
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="hidden rounded-[32px] bg-white p-8 shadow-sm md:block">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
@@ -368,7 +406,28 @@ export default function AdminPanel() {
             <Mail className="text-[#B2BEC3]" />
             <h4 className="text-sm font-bold uppercase tracking-widest text-[#B2BEC3]">Invitaciones Pendientes</h4>
           </div>
-          <div className="rounded-[32px] bg-white p-8 shadow-sm border border-dashed border-[#E4E4E2]">
+          <div className="space-y-3 md:hidden">
+            {invites.map((invite) => (
+              <div key={invite.email} className="rounded-[24px] border border-dashed border-[#E4E4E2] bg-white p-4">
+                <p className="break-all text-sm font-medium">{invite.email}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-gray-100 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-700">
+                    {invite.role}
+                  </span>
+                  <span className="text-[11px] font-medium text-[#B2BEC3]">Esperando primer ingreso...</span>
+                  <a
+                    href={`mailto:${invite.email}?subject=Acceso al Fichero de Esmaltes&body=Hola!%0A%0ASe te ha dado acceso al sistema de Fichas Técnicas del taller.%0A%0A1. Ingresa a la página web.%0A2. Inicia sesión seleccionando tu cuenta de Google (${invite.email}).%0A3. ¡Listo! El sistema reconocerá tu permiso automáticamente.%0A%0ASaludos!`}
+                    className="ml-auto flex min-h-10 items-center gap-1.5 rounded-lg bg-[#2D3436] px-3 py-2 text-xs font-bold text-white hover:bg-black transition-all"
+                    title="Avisar por email"
+                  >
+                    <Mail size={14} />
+                    Avisar
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="hidden rounded-[32px] bg-white p-8 shadow-sm border border-dashed border-[#E4E4E2] md:block">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
@@ -417,11 +476,11 @@ export default function AdminPanel() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-md rounded-[32px] bg-white p-8 shadow-xl"
+              className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[28px] bg-white p-6 shadow-xl sm:rounded-[32px] sm:p-8"
             >
               <div className="flex items-center justify-between mb-6">
                 <h4 className="text-xl font-semibold">Asignar Rol</h4>
-                <button onClick={() => setIsAddModalOpen(false)} className="text-[#B2BEC3] hover:text-[#2D3436]">
+                <button onClick={() => setIsAddModalOpen(false)} aria-label="Cerrar" className="-mr-2 flex h-10 w-10 items-center justify-center text-[#B2BEC3] hover:text-[#2D3436]">
                   <X size={20} />
                 </button>
               </div>
@@ -483,11 +542,11 @@ export default function AdminPanel() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-md rounded-[32px] bg-white p-8 shadow-xl"
+              className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[28px] bg-white p-6 shadow-xl sm:rounded-[32px] sm:p-8"
             >
               <div className="mb-6 flex items-center justify-between">
                 <h4 className="text-xl font-semibold">Eliminar Usuario</h4>
-                <button onClick={() => setUserToDelete(null)} className="text-[#B2BEC3] hover:text-[#2D3436]">
+                <button onClick={() => setUserToDelete(null)} aria-label="Cerrar" className="-mr-2 flex h-10 w-10 items-center justify-center text-[#B2BEC3] hover:text-[#2D3436]">
                   <X size={20} />
                 </button>
               </div>
@@ -524,8 +583,8 @@ export default function AdminPanel() {
         )}
       </AnimatePresence>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div className="rounded-[32px] bg-[#2D3436] p-8 text-white shadow-sm">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
+        <div className="rounded-[24px] bg-[#2D3436] p-5 text-white shadow-sm sm:rounded-[32px] sm:p-8">
           <h4 className="text-sm font-bold uppercase tracking-widest opacity-60">Roles y Permisos</h4>
           <div className="mt-6 space-y-4 text-xs leading-relaxed opacity-90">
             <p><strong>Administrador:</strong> Control total del sistema y usuarios.</p>
@@ -534,7 +593,7 @@ export default function AdminPanel() {
             <p><strong>Colaborador:</strong> Crea fichas propias y edita sus borradores.</p>
           </div>
         </div>
-        <div className="rounded-[32px] bg-white p-8 shadow-sm border border-[#E4E4E2]">
+        <div className="rounded-[24px] bg-white p-5 shadow-sm border border-[#E4E4E2] sm:rounded-[32px] sm:p-8">
           <h4 className="text-sm font-bold uppercase tracking-widest text-[#B2BEC3]">Seguridad del Taller</h4>
           <p className="mt-4 text-xs text-[#636E72] leading-relaxed">
             Los cambios de rol son instantáneos. Asegúrate de validar la identidad de los colaboradores antes de asignar permisos de edición global.
