@@ -3,14 +3,16 @@ import { glazeRepo, toMillis, type GlazeRepoError } from '../lib/glazesRepo';
 import { Glaze, GlazeStatus, UserProfile } from '../types';
 import { STATUS_LABELS, ORTON_CONES, matchesOrtonCone } from '../constants';
 import { motion, AnimatePresence } from 'motion/react';
-import { Edit2, Eye, MoreVertical, Tag, FileDown, CheckSquare, Square, Download, X, Check, Loader2, Filter, RotateCcw, Trash2, Search } from 'lucide-react';
+import { Edit2, Eye, MoreVertical, Tag, CheckSquare, Download, X, Check, Loader2, Filter, RotateCcw, Trash2, ChevronDown, AlertTriangle } from 'lucide-react';
+import { PageHeader, SearchField, PillButton, Swatch, StatusPill, Initial } from './ui';
 import { cn, matchesSearch } from '../lib/utils';
 
 const FILTER_OPTIONS = {
   colors: ['Blanco', 'Negro', 'Azul', 'Rojo', 'Amarillo', 'Verde', 'Naranja', 'Morado', 'Marrón', 'Gris', 'Transparente'],
   finishes: ['Brillante', 'Mate', 'Satinado', 'Metálico', 'Opaco', 'Translúcido', 'Transparente', 'Cristalino', 'Texturizado'],
   textures: ['Liso', 'Sedoso', 'Rugoso', 'Arenoso', 'Moteado', 'Craquelado', 'Lava / volcánico', 'Piel de naranja', 'Escurrido controlado'],
-  usages: ['Apto para vajilla / food safe', 'Decorativo']
+  usages: ['Apto para vajilla / food safe', 'Decorativo'],
+  families: ['Borosilicato', 'Feldespático', 'Litio', 'Zinc', 'Magnesio', 'Cenizas', 'Alta alúmina', 'Baja expansión'],
 };
 
 export interface GlazeListFilters {
@@ -23,7 +25,11 @@ export interface GlazeListFilters {
 }
 
 interface GlazeListProps {
+  title?: string;
   searchQuery?: string;
+  onSearchChange?: (value: string) => void;
+  filtersOpen?: boolean;
+  onToggleFilters?: () => void;
   activeFilters?: GlazeListFilters;
   statusScope?: GlazeStatus[];
   highlightInventoryAlerts?: boolean;
@@ -41,13 +47,6 @@ type DisplayGlaze = Glaze & {
   isCopy: boolean;
 };
 
-const STATUS_BADGE_STYLES: Record<GlazeStatus, string> = {
-  draft: 'bg-gray-900/80 text-white',
-  pending: 'bg-amber-500/90 text-white',
-  validated: 'bg-emerald-600/90 text-white',
-  published: 'bg-emerald-700/90 text-white',
-  archived: 'bg-red-600/90 text-white'
-};
 
 const isPublishedStatus = (status: GlazeStatus) => status === 'published';
 
@@ -59,7 +58,11 @@ const getSortableDate = toMillis;
 const PAGE_SIZE = 24;
 
 export default function GlazeList({
+  title = 'Repositorio',
   searchQuery = '',
+  onSearchChange,
+  filtersOpen = false,
+  onToggleFilters,
   activeFilters = {},
   statusScope,
   highlightInventoryAlerts = false,
@@ -82,9 +85,10 @@ export default function GlazeList({
   const [filterTexture, setFilterTexture] = useState('');
   const [filterUsage, setFilterUsage] = useState('');
   const [filterTemperature, setFilterTemperature] = useState('');
+  const [filterFamily, setFilterFamily] = useState('');
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [localSearch, setLocalSearch] = useState('');
   const [filterStatus, setFilterStatus] = useState<GlazeStatus | ''>('');
-  const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   useEffect(() => {
@@ -104,7 +108,7 @@ export default function GlazeList({
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [searchQuery, JSON.stringify(activeFilters), filterColor, filterFinish, filterTexture, filterUsage, filterTemperature, localSearch, filterStatus]);
+  }, [searchQuery, JSON.stringify(activeFilters), filterColor, filterFinish, filterTexture, filterUsage, filterTemperature, filterFamily, localSearch, filterStatus]);
 
   // Carga incremental: al acercarse el final de la lista se pintan más fichas.
   const observerRef = useRef<IntersectionObserver | null>(null);
@@ -127,8 +131,8 @@ export default function GlazeList({
     );
   };
 
-  const activeLocalFilterCount = [filterColor, filterFinish, filterTexture, filterUsage, filterTemperature, localSearch, filterStatus].filter(Boolean).length;
-  const hasActiveFilters = filterColor || filterFinish || filterTexture || filterUsage || filterTemperature || localSearch || filterStatus;
+  const activeLocalFilterCount = [filterColor, filterFinish, filterTexture, filterUsage, filterTemperature, filterFamily, localSearch, filterStatus].filter(Boolean).length;
+  const hasActiveFilters = activeLocalFilterCount > 0;
 
   const clearFilters = () => {
     setFilterColor('');
@@ -136,6 +140,7 @@ export default function GlazeList({
     setFilterTexture('');
     setFilterUsage('');
     setFilterTemperature('');
+    setFilterFamily('');
     setLocalSearch('');
     setFilterStatus('');
   };
@@ -182,6 +187,7 @@ export default function GlazeList({
     if (filterTexture && glaze.texture !== filterTexture) return false;
     if (filterUsage && (!glaze.usage || !glaze.usage.includes(filterUsage))) return false;
     if (filterTemperature && !matchesOrtonCone(glaze.temperature, filterTemperature)) return false;
+    if (filterFamily && glaze.chemicalFamily !== filterFamily) return false;
 
     if (showStatusFilter && filterStatus && glaze.status !== filterStatus) return false;
 
@@ -276,446 +282,357 @@ export default function GlazeList({
     }
   };
 
-  if (loading) {
-    return <div className="flex justify-center py-20 text-[#636E72]">Cargando repositorio...</div>;
-  }
+  const isAdmin = profile?.role === 'admin';
+  const filterCount = activeLocalFilterCount;
 
-  if (loadError) {
+  const header = (
+    <PageHeader
+      title={title}
+      className="px-1 lg:px-0"
+      actions={
+        <>
+          <SearchField
+            value={searchQuery}
+            onChange={(e) => onSearchChange?.(e.target.value)}
+            placeholder="Buscar esmaltes..."
+            aria-label="Buscar esmaltes por nombre, código o color"
+          />
+          <PillButton active={filtersOpen || filterCount > 0} onClick={onToggleFilters} aria-expanded={filtersOpen} aria-controls="glaze-filters">
+            <Filter size={18} strokeWidth={1.7} />
+            Filtros
+            {filterCount > 0 && (
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#1A1A1A] px-1.5 text-[11px] font-bold text-white">{filterCount}</span>
+            )}
+          </PillButton>
+        </>
+      }
+    />
+  );
+
+  if (loading) {
     return (
-      <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm font-medium text-red-700">
-        No se pudo cargar el repositorio: {loadError}
+      <div>
+        {header}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Cargando fichas">
+          {[0, 1, 2].map(i => (
+            <div key={i} className="overflow-hidden rounded-2xl border border-[#E6E6E6] bg-[#FDFDFD]">
+              <div className="aspect-[1.55] animate-pulse bg-[#EFE6D8]/60" />
+              <div className="space-y-2 p-4">
+                <div className="h-4 w-2/3 animate-pulse rounded bg-[#EFEFEF]" />
+                <div className="h-3 w-1/3 animate-pulse rounded bg-[#EFEFEF]" />
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
 
-  return (
-    <div className="space-y-4 sm:space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2 sm:gap-4">
-          <button 
-            onClick={() => {
-              setIsSelectionMode(!isSelectionMode);
-              setSelectedIds([]);
-            }}
-            className={cn(
-              "flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-all",
-              isSelectionMode ? "bg-[#2D3436] text-white" : "border border-[#E4E4E2] text-[#636E72] hover:bg-white"
+  if (loadError) {
+    return (
+      <div>
+        {header}
+        <div role="alert" className="rounded-2xl bg-[#FCE6E4] p-5 text-sm leading-5 text-[#C5221A]">
+          No se pudo cargar el repositorio: {loadError}
+        </div>
+      </div>
+    );
+  }
+
+  const selectField = (label: string, value: string, onChange: (v: string) => void, options: { value: string; label: string }[], className?: string) => (
+    <label className={cn('relative min-w-0', className)}>
+      <span className="sr-only">{label}</span>
+      <select
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        className={cn(
+          'h-11 w-full appearance-none truncate rounded-[10px] border pl-3 pr-8 text-[13px] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A1A1A]',
+          value ? 'border-[#DFD3C3] bg-[#F9EEE2] font-medium' : 'border-[#E6E6E6] bg-[#F5F5F5]',
+        )}
+      >
+        <option value="">{label}</option>
+        {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </select>
+      <ChevronDown size={15} strokeWidth={1.7} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#737373]" />
+    </label>
+  );
+  const opts = (list: string[]) => list.map(v => ({ value: v, label: v }));
+
+  const renderCard = (glaze: DisplayGlaze, i: number, alert = false) => {
+    const selected = selectedIds.includes(glaze.displayId);
+    const created = toMillis(glaze.createdAt);
+    const menuOpen = openMenuId === glaze.displayId;
+    return (
+      <motion.article
+        key={glaze.displayId}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: Math.min(i, 6) * 0.03, duration: 0.2 }}
+        className={cn(
+          'group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-[#FDFDFD] shadow-[0_4px_12px_rgba(0,0,0,0.035)] transition-shadow hover:shadow-[0_6px_18px_rgba(0,0,0,0.07)]',
+          selected ? 'border-[#EE3B2B] outline outline-2 -outline-offset-2 outline-[#EE3B2B]' : 'border-[#E6E6E6]',
+        )}
+      >
+        <button
+          type="button"
+          onClick={() => (isSelectionMode ? toggleSelection(glaze.displayId) : onSelect(glaze.parentId, glaze.copyIndex))}
+          aria-pressed={isSelectionMode ? selected : undefined}
+          aria-label={isSelectionMode ? `Seleccionar ${glaze.name}` : `Abrir ${glaze.name}`}
+          className="relative block aspect-[1.55] w-full overflow-hidden bg-[#EFE6D8]"
+        >
+          {glaze.mainImage ? (
+            <img
+              src={glaze.mainImage}
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
+              alt=""
+              referrerPolicy="no-referrer"
+              loading="lazy"
+              decoding="async"
+            />
+          ) : (
+            <span className="flex h-full items-center justify-center text-xs text-[#6B6B6B]">Sin foto</span>
+          )}
+          <StatusPill status={glaze.status} label={STATUS_LABELS[glaze.status]} className="absolute left-3 top-3" />
+          {isSelectionMode && (
+            <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-[#FDFDFD] shadow-[0_2px_6px_rgba(0,0,0,0.08)]">
+              <span className={cn('flex h-[18px] w-[18px] items-center justify-center rounded-[5px] border-2', selected ? 'border-[#C5221A] bg-[#C5221A] text-white' : 'border-[#A3A3A3]')}>
+                {selected && <Check size={12} strokeWidth={3} />}
+              </span>
+            </span>
+          )}
+        </button>
+
+        <div className="flex min-w-0 flex-1 flex-col px-4 pt-4">
+          <div className="relative flex items-start justify-between gap-1">
+            <h2 className="min-w-0 pt-px text-base font-bold leading-[22px] tracking-[-0.15px] [overflow-wrap:anywhere]">
+              <button type="button" className="text-left" onClick={() => (isSelectionMode ? toggleSelection(glaze.displayId) : onSelect(glaze.parentId, glaze.copyIndex))} tabIndex={-1}>
+                {glaze.name}
+              </button>
+            </h2>
+            {!isSelectionMode && (
+              <div className="relative -my-2 -mr-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setOpenMenuId(menuOpen ? null : glaze.displayId)}
+                  aria-label={`Opciones de ${glaze.name}`}
+                  aria-haspopup="menu"
+                  aria-expanded={menuOpen}
+                  className="flex h-11 w-10 items-center justify-center rounded-full text-[#737373] hover:bg-[#F2F2F2]"
+                >
+                  <MoreVertical size={19} strokeWidth={1.7} />
+                </button>
+                {menuOpen && (
+                  <>
+                    <button type="button" aria-label="Cerrar opciones" className="fixed inset-0 z-10 cursor-default" onClick={() => setOpenMenuId(null)} />
+                    <div role="menu" className="absolute right-1 top-11 z-20 w-44 overflow-hidden rounded-xl border border-[#E6E6E6] bg-[#FDFDFD] py-1 shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
+                      <button role="menuitem" type="button" onClick={() => { setOpenMenuId(null); onSelect(glaze.parentId, glaze.copyIndex); }} className="flex h-11 w-full items-center gap-3 px-4 text-left text-sm hover:bg-[#F5F5F5]">
+                        <Eye size={17} strokeWidth={1.7} /> Ver ficha
+                      </button>
+                      <button role="menuitem" type="button" onClick={() => { setOpenMenuId(null); onEdit(glaze.parentId, glaze.copyIndex); }} className="flex h-11 w-full items-center gap-3 px-4 text-left text-sm hover:bg-[#F5F5F5]">
+                        <Edit2 size={17} strokeWidth={1.7} /> Editar
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
             )}
-          >
-            {isSelectionMode ? <X size={18} /> : <CheckSquare size={18} />}
-            {isSelectionMode ? 'Cancelar Selección' : 'Seleccionar Varios'}
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowMobileFilters(prev => !prev)}
-            aria-expanded={showMobileFilters}
-            className={cn(
-              "flex min-h-10 items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition-all md:hidden",
-              showMobileFilters || hasActiveFilters ? "border-[#2D3436] text-[#2D3436]" : "border-[#E4E4E2] text-[#636E72]"
+          </div>
+          <div className="mt-[3px] flex min-h-6 flex-wrap items-center gap-2">
+            <span className="text-xs leading-4 tracking-[0.25px] text-[#737373] tabular-nums">{glaze.code}</span>
+            {glaze.isCopy && (
+              <span className="rounded-full bg-[#EFE6D8] px-2 py-[3px] text-[11px] leading-4">Copia {Number(glaze.copyIndex) + 1}</span>
             )}
-          >
-            <Filter size={16} />
-            {showMobileFilters ? 'Ocultar filtros' : 'Filtrar'}
-            {activeLocalFilterCount > 0 && (
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#2D3436] px-1 text-[10px] font-bold text-white">
-                {activeLocalFilterCount}
+          </div>
+          <div className="mb-4 mt-3 flex flex-wrap gap-1.5">
+            {glaze.finish && (
+              <span className="inline-flex min-h-[26px] items-center gap-1.5 rounded-full bg-[#F5F5F5] px-[9px] py-[5px] text-[11px] leading-4 text-[#6B6B6B]">
+                <Tag size={13} strokeWidth={1.7} /> {glaze.finish}
               </span>
             )}
-          </button>
-          
-          <AnimatePresence>
-            {isSelectionMode && selectedIds.length > 0 && profile?.role === 'admin' && (
-              <motion.button
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -10 }}
-                onClick={handleBulkExport}
-                disabled={isExporting}
-                className="flex min-h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-70"
-              >
-                {isExporting ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Descargando...
-                  </>
-                ) : (
-                  <>
-                    <Download size={18} />
-                    Exportar PDF ({selectedIds.length})
-                  </>
-                )}
-              </motion.button>
+            {glaze.color && (
+              <span className="inline-flex min-h-[26px] items-center gap-1.5 rounded-full bg-[#F5F5F5] px-[9px] py-[5px] text-[11px] leading-4 text-[#6B6B6B]">
+                <Swatch color={glaze.color} /> {glaze.color}
+              </span>
             )}
-            {isSelectionMode && selectedIds.length > 0 && profile?.role === 'admin' && (
-              <motion.button
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -10 }}
-                onClick={handleBulkDelete}
-                disabled={isDeleting}
-                className="flex min-h-10 items-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-70"
-              >
-                {isDeleting ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Eliminando...
-                  </>
-                ) : (
-                  <>
-                    <Trash2 size={18} />
-                    Eliminar ({selectedIds.length})
-                  </>
-                )}
-              </motion.button>
+            {alert && (
+              <span className="inline-flex min-h-[26px] items-center gap-1.5 rounded-full bg-[#FCE6E4] px-[9px] py-[5px] text-[11px] font-semibold leading-4 text-[#C5221A]">
+                Inventario {glaze.inventoryLevel}%
+              </span>
             )}
-          </AnimatePresence>
-        </div>
-        
-        {isSelectionMode && (
-          <div className="flex gap-3">
-            <button 
-              onClick={() => setSelectedIds(filteredGlazes.map(g => g.displayId))}
-              className="min-h-10 text-xs font-bold uppercase tracking-widest text-[#8a168a] hover:text-[#2D3436]"
-            >
-              Seleccionar Todos
-            </button>
-            <button 
-              onClick={() => setSelectedIds([])}
-              className="min-h-10 text-xs font-bold uppercase tracking-widest text-[#8a168a] hover:text-[#2D3436]"
-            >
-              Deseleccionar
-            </button>
           </div>
-        )}
+          <div className="mt-auto flex items-center justify-between gap-2.5 border-t border-[#E6E6E6] pb-3.5 pt-3 text-xs leading-4 text-[#737373]">
+            <div className="flex min-w-0 items-center gap-[7px]">
+              <Initial name={glaze.authorName} />
+              <span className="truncate">{glaze.authorName}</span>
+            </div>
+            <span className="shrink-0 tabular-nums">
+              {created ? new Date(created as number).toLocaleDateString('es-ES') : 'Reciente'}
+            </span>
+          </div>
+        </div>
+      </motion.article>
+    );
+  };
+
+  return (
+    <div>
+      {header}
+
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <PillButton
+          active={isSelectionMode}
+          onClick={() => { setIsSelectionMode(!isSelectionMode); setSelectedIds([]); }}
+          aria-pressed={isSelectionMode}
+        >
+          {isSelectionMode ? <X size={18} strokeWidth={1.7} /> : <CheckSquare size={18} strokeWidth={1.7} />}
+          {isSelectionMode ? 'Cancelar' : 'Seleccionar varios'}
+        </PillButton>
+        <span className="pr-1 text-right text-xs leading-4 text-[#6B6B6B] sm:text-[13px]" aria-live="polite">
+          {isSelectionMode
+            ? `${selectedIds.length} seleccionada${selectedIds.length === 1 ? '' : 's'}`
+            : `${listGlazes.length + (highlightInventoryAlerts ? alertGlazes.length : 0)} ficha${listGlazes.length === 1 ? '' : 's'} visible${listGlazes.length === 1 ? '' : 's'}`}
+        </span>
       </div>
 
-      <div className={cn(
-        "rounded-2xl border border-[#E4E4E2] bg-white p-3 sm:p-4 md:flex md:flex-wrap md:items-center md:gap-3",
-        showMobileFilters ? "grid grid-cols-2 gap-2" : "hidden"
-      )}>
-        <div className="col-span-2 flex items-center gap-2 text-[#8a168a]">
-          <Filter size={16} />
-          <span className="text-[11px] font-bold uppercase tracking-widest">Filtros</span>
-        </div>
-        {showStatusFilter && (
-          <>
-            <div className="relative col-span-2">
-              <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#98A2AD]" />
-              <input
-                type="text"
-                value={localSearch}
-                onChange={e => setLocalSearch(e.target.value)}
-                placeholder="Buscar por nombre o código..."
-                className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] py-2.5 pl-9 pr-3 text-xs font-medium md:w-56 md:py-2 outline-none transition focus:border-[#2D3436] focus:bg-white"
-              />
-            </div>
-            <select
-              value={filterStatus}
-              onChange={e => setFilterStatus(e.target.value as GlazeStatus | '')}
-              className="min-w-0 w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2.5 text-xs font-medium outline-none focus:border-[#2D3436] focus:bg-white md:w-auto md:py-2"
-            >
-              <option value="">Estado</option>
-              <option value="draft">Borrador</option>
-              <option value="pending">Pendiente</option>
-              <option value="validated">Formulado</option>
-              <option value="published">Publicado</option>
-            </select>
-          </>
-        )}
-        <select
-          value={filterColor}
-          onChange={e => setFilterColor(e.target.value)}
-          className="min-w-0 w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2.5 text-xs font-medium outline-none focus:border-[#2D3436] focus:bg-white md:w-auto md:py-2"
-        >
-          <option value="">Color</option>
-          {FILTER_OPTIONS.colors.map(c => <option key={c} value={c}>{c}</option>)}
-        </select>
-        <select
-          value={filterFinish}
-          onChange={e => setFilterFinish(e.target.value)}
-          className="min-w-0 w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2.5 text-xs font-medium outline-none focus:border-[#2D3436] focus:bg-white md:w-auto md:py-2"
-        >
-          <option value="">Acabado</option>
-          {FILTER_OPTIONS.finishes.map(f => <option key={f} value={f}>{f}</option>)}
-        </select>
-        <select
-          value={filterTexture}
-          onChange={e => setFilterTexture(e.target.value)}
-          className="min-w-0 w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2.5 text-xs font-medium outline-none focus:border-[#2D3436] focus:bg-white md:w-auto md:py-2"
-        >
-          <option value="">Textura</option>
-          {FILTER_OPTIONS.textures.map(t => <option key={t} value={t}>{t}</option>)}
-        </select>
-        <select
-          value={filterUsage}
-          onChange={e => setFilterUsage(e.target.value)}
-          className="min-w-0 w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2.5 text-xs font-medium outline-none focus:border-[#2D3436] focus:bg-white md:w-auto md:py-2"
-        >
-          <option value="">Uso</option>
-          {FILTER_OPTIONS.usages.map(u => <option key={u} value={u}>{u}</option>)}
-        </select>
-        <select
-          value={filterTemperature}
-          onChange={e => setFilterTemperature(e.target.value)}
-          className="min-w-0 w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2.5 text-xs font-medium outline-none focus:border-[#2D3436] focus:bg-white md:w-auto md:py-2"
-        >
-          <option value="">Temperatura (Cono)</option>
-          {ORTON_CONES.map(c => <option key={c.cone} value={c.cone}>Cono {c.cone} · {c.c150}°C</option>)}
-        </select>
-        {hasActiveFilters && (
-          <button
-            onClick={clearFilters}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-xs font-medium text-red-600 hover:bg-red-100 md:py-2"
+      <AnimatePresence initial={false}>
+        {filtersOpen && (
+          <motion.section
+            id="glaze-filters"
+            key="filters"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.18 }}
+            className="overflow-hidden"
+            aria-label="Filtros"
           >
-            <RotateCcw size={12} />
-            Limpiar
-          </button>
+            <div className="mb-4 grid grid-cols-2 gap-2 rounded-2xl border border-[#E6E6E6] bg-[#FDFDFD] p-3 shadow-[0_4px_12px_rgba(0,0,0,0.035)] md:grid-cols-3 lg:mb-5 xl:grid-cols-6">
+              <div className="col-span-full flex min-h-8 items-center justify-between gap-2 pl-1">
+                <span className="flex items-center gap-[7px] text-[13px] font-bold">
+                  <Filter size={18} strokeWidth={1.7} className="text-[#EE3B2B]" /> Filtros
+                </span>
+                {hasActiveFilters && (
+                  <button type="button" onClick={clearFilters} className="flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] text-[#C5221A] hover:bg-[#FCE6E4]">
+                    <RotateCcw size={13} strokeWidth={2} /> Limpiar
+                  </button>
+                )}
+              </div>
+              {showStatusFilter && selectField('Estado', filterStatus, v => setFilterStatus(v as GlazeStatus | ''), [
+                { value: 'draft', label: 'Borrador' }, { value: 'pending', label: 'Pendiente' }, { value: 'validated', label: 'Formulado' }, { value: 'published', label: 'Publicado' },
+              ])}
+              {selectField('Color', filterColor, setFilterColor, opts(FILTER_OPTIONS.colors))}
+              {selectField('Acabado', filterFinish, setFilterFinish, opts(FILTER_OPTIONS.finishes))}
+              {selectField('Textura', filterTexture, setFilterTexture, opts(FILTER_OPTIONS.textures))}
+              {selectField('Uso', filterUsage, setFilterUsage, opts(FILTER_OPTIONS.usages))}
+              {selectField('Familia química', filterFamily, setFilterFamily, opts(FILTER_OPTIONS.families))}
+              {selectField('Temperatura (Cono)', filterTemperature, setFilterTemperature, ORTON_CONES.map(c => ({ value: c.cone, label: `Cono ${c.cone} · ${c.c150} °C` })), showStatusFilter ? 'col-span-2 md:col-span-1' : undefined)}
+            </div>
+          </motion.section>
         )}
-        {hasActiveFilters && (
-          <span className="col-span-2 text-[11px] font-medium text-[#636E72] md:ml-auto">
-            {filteredGlazes.length} resultado{filteredGlazes.length === 1 ? '' : 's'}
-          </span>
-        )}
-      </div>
+      </AnimatePresence>
 
       {filteredGlazes.length === 0 ? (
-        <div className="col-span-full py-20 text-center text-[#636E72]">
-          <p>No se encontraron esmaltes que coincidan con la búsqueda y filtros.</p>
+        <div className="rounded-2xl bg-[#FDFDFD] px-6 py-12 text-center">
+          <p className="text-sm text-[#6B6B6B]">No hay fichas que coincidan con la búsqueda y los filtros.</p>
+          {(hasActiveFilters || searchQuery) && (
+            <button
+              type="button"
+              onClick={() => { clearFilters(); onSearchChange?.(''); }}
+              className="mt-4 inline-flex h-11 items-center rounded-full border border-[#E6E6E6] px-5 text-[13px] hover:bg-[#F2F2F2]"
+            >
+              Quitar filtros y búsqueda
+            </button>
+          )}
         </div>
       ) : (
-        <>
+        <div className="space-y-6">
           {highlightInventoryAlerts && (
-            <div className="space-y-6">
-              <div className="rounded-2xl border border-red-100 bg-red-50/80 p-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold uppercase tracking-wider text-red-700">Productos en Alerta</h3>
-                  <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-red-700">
-                    {alertGlazes.length} producto{alertGlazes.length === 1 ? '' : 's'}
-                  </span>
-                </div>
-                {alertGlazes.length === 0 && (
-                  <p className="mt-3 text-sm text-red-700">No hay productos en alerta con los filtros actuales.</p>
-                )}
+            <section className="space-y-3" aria-label="Productos en alerta">
+              <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#FCE6E4] px-4 py-3">
+                <h3 className="flex items-center gap-2 text-sm font-bold text-[#C5221A]">
+                  <AlertTriangle size={17} strokeWidth={1.8} /> Productos en alerta
+                </h3>
+                <span className="rounded-full bg-[#FDFDFD] px-3 py-1 text-xs font-semibold text-[#C5221A]">
+                  {alertGlazes.length} producto{alertGlazes.length === 1 ? '' : 's'}
+                </span>
               </div>
-              {alertGlazes.length > 0 && (
-                <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
-                  {sortedAlertGlazes.map((glaze, i) => (
-                    <div key={glaze.displayId} className="rounded-[24px] ring-1 ring-red-100">
-                      <motion.div
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ delay: Math.min(i, 8) * 0.04 }}
-                        onClick={() => (isSelectionMode ? toggleSelection(glaze.displayId) : onSelect(glaze.parentId, glaze.copyIndex))}
-                        className={cn(
-                          "group relative cursor-pointer overflow-hidden rounded-[24px] bg-white shadow-sm transition-all hover:shadow-md",
-                          isSelectionMode && "cursor-pointer ring-2 transition-all",
-                          isSelectionMode && selectedIds.includes(glaze.displayId) ? "ring-[#2D3436]" : "ring-transparent"
-                        )}
-                      >
-                        {isSelectionMode && (
-                          <div className="absolute left-4 top-4 z-10">
-                            {selectedIds.includes(glaze.displayId) ? (
-                              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2D3436] text-white shadow-lg">
-                                <Check size={14} />
-                              </div>
-                            ) : (
-                              <div className="h-6 w-6 rounded-full border-2 border-white/50 bg-black/20 backdrop-blur-md" />
-                            )}
-                          </div>
-                        )}
-                        <div className="relative aspect-[4/3] overflow-hidden">
-                          <img
-                            src={glaze.mainImage || `https://picsum.photos/seed/${glaze.displayId}/400/300`}
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                            alt={glaze.name}
-                            referrerPolicy="no-referrer"
-                            loading="lazy"
-                            decoding="async"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100 [@media(hover:none)]:opacity-100" />
-                          <span className={cn("absolute left-3 top-3 rounded-md px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider shadow-lg backdrop-blur-sm", STATUS_BADGE_STYLES[glaze.status])}>
-                            {STATUS_LABELS[glaze.status]}
-                          </span>
-                          {!isSelectionMode && (
-                            <div className="absolute bottom-4 left-4 right-4 flex translate-y-4 items-center justify-between opacity-0 transition-all group-hover:translate-y-0 group-hover:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
-                              <div className="flex gap-2">
-                                <button onClick={(e) => { e.stopPropagation(); onSelect(glaze.parentId, glaze.copyIndex); }} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-md hover:bg-white/40">
-                                  <Eye size={18} />
-                                </button>
-                                <button onClick={(e) => { e.stopPropagation(); onEdit(glaze.parentId, glaze.copyIndex); }} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-md hover:bg-white/40">
-                                  <Edit2 size={18} />
-                                </button>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                        <div className="p-4 sm:p-6">
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <h4 className="break-words text-lg font-semibold tracking-tight">{glaze.name}</h4>
-                              <p className="text-xs font-medium text-[#8a168a] uppercase tracking-widest mt-0.5">{glaze.code}</p>
-                              {glaze.isCopy && (
-                                <span className="mt-2 inline-flex rounded-full bg-[#8a168a]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">
-                                  Copia {Number(glaze.copyIndex) + 1}
-                                </span>
-                              )}
-                            </div>
-                            {!isSelectionMode && (
-                              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg hover:bg-[#F7F7F5] [@media(hover:none)]:hidden">
-                                <MoreVertical size={16} className="text-[#8a168a]" />
-                              </div>
-                            )}
-                          </div>
-                          <div className="mt-4 flex flex-wrap gap-2">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#F4F4F2] px-2.5 py-1 text-[10px] font-medium text-[#636E72]">
-                              <Tag size={10} /> {glaze.finish}
-                            </span>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#F4F4F2] px-2.5 py-1 text-[10px] font-medium text-[#636E72]">
-                              <div className="h-2 w-2 rounded-full bg-blue-400" /> {glaze.color}
-                            </span>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-1 text-[10px] font-semibold text-red-700">
-                              Inventario {glaze.inventoryLevel}%
-                            </span>
-                          </div>
-                          <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#F4F4F2] pt-4 sm:mt-6">
-                            <div className="flex min-w-0 items-center gap-2">
-                              <div className="h-6 w-6 shrink-0 rounded-full bg-[#E4E4E2]" />
-                              <span className="truncate text-[11px] font-medium text-[#636E72]">{glaze.authorName}</span>
-                            </div>
-                            <span className="shrink-0 text-[11px] text-[#8a168a]">
-                              {toMillis(glaze.createdAt)
-                                ? new Date(toMillis(glaze.createdAt) as number).toLocaleDateString()
-                                : 'Reciente'}
-                            </span>
-                          </div>
-                        </div>
-                      </motion.div>
-                    </div>
-                  ))}
+              {alertGlazes.length === 0 ? (
+                <p className="px-1 text-sm text-[#6B6B6B]">No hay productos en alerta con los filtros actuales.</p>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                  {sortedAlertGlazes.map((glaze, i) => renderCard(glaze, i, true))}
                 </div>
               )}
-            </div>
+            </section>
           )}
-          <div className="space-y-3">
-            {highlightInventoryAlerts && (
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-[#636E72]">Resto del Inventario</h3>
-            )}
-            <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
-              {pagedGlazes.map((glaze, i) => (
-          <motion.div
-            key={glaze.displayId}
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: Math.min(i, 8) * 0.04 }}
-            onClick={() => (isSelectionMode ? toggleSelection(glaze.displayId) : onSelect(glaze.parentId, glaze.copyIndex))}
-            className={cn(
-              "group relative cursor-pointer overflow-hidden rounded-[24px] bg-white shadow-sm transition-all hover:shadow-md",
-              isSelectionMode && "cursor-pointer ring-2 transition-all",
-              isSelectionMode && selectedIds.includes(glaze.displayId) ? "ring-[#2D3436]" : "ring-transparent"
-            )}
-          >
-            {isSelectionMode && (
-              <div className="absolute left-4 top-4 z-10">
-                {selectedIds.includes(glaze.displayId) ? (
-                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2D3436] text-white shadow-lg">
-                    <Check size={14} />
-                  </div>
-                ) : (
-                  <div className="h-6 w-6 rounded-full border-2 border-white/50 bg-black/20 backdrop-blur-md" />
-                )}
-              </div>
-            )}
-            
-            <div className="relative aspect-[4/3] overflow-hidden">
-              <img 
-                src={glaze.mainImage || `https://picsum.photos/seed/${glaze.displayId}/400/300`} 
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" 
-                alt={glaze.name} 
-                referrerPolicy="no-referrer"
-                loading="lazy"
-                decoding="async"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100 [@media(hover:none)]:opacity-100" />
-              <span className={cn("absolute left-3 top-3 rounded-md px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider shadow-lg backdrop-blur-sm", STATUS_BADGE_STYLES[glaze.status])}>
-                {STATUS_LABELS[glaze.status]}
-              </span>
-              
-              {!isSelectionMode && (
-                <div className="absolute bottom-4 left-4 right-4 flex translate-y-4 items-center justify-between opacity-0 transition-all group-hover:translate-y-0 group-hover:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
-                  <div className="flex gap-2">
-                    <button 
-                      onClick={(e) => { e.stopPropagation(); onSelect(glaze.parentId, glaze.copyIndex); }}
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-md hover:bg-white/40"
-                    >
-                      <Eye size={18} />
-                    </button>
-                    <button 
-                      onClick={(e) => { e.stopPropagation(); onEdit(glaze.parentId, glaze.copyIndex); }}
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-md hover:bg-white/40"
-                    >
-                      <Edit2 size={18} />
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="p-4 sm:p-6">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <h4 className="break-words text-lg font-semibold tracking-tight">{glaze.name}</h4>
-                  <p className="text-xs font-medium text-[#8a168a] uppercase tracking-widest mt-0.5">{glaze.code}</p>
-                  {glaze.isCopy && (
-                    <span className="mt-2 inline-flex rounded-full bg-[#8a168a]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">
-                      Copia {Number(glaze.copyIndex) + 1}
-                    </span>
-                  )}
-                </div>
-                {!isSelectionMode && (
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg hover:bg-[#F7F7F5] [@media(hover:none)]:hidden">
-                    <MoreVertical size={16} className="text-[#8a168a]" />
-                  </div>
-                )}
-              </div>
-
-              <div className="mt-4 flex flex-wrap gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#F4F4F2] px-2.5 py-1 text-[10px] font-medium text-[#636E72]">
-                  <Tag size={10} /> {glaze.finish}
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#F4F4F2] px-2.5 py-1 text-[10px] font-medium text-[#636E72]">
-                  <div className="h-2 w-2 rounded-full bg-blue-400" /> {glaze.color}
-                </span>
-              </div>
-
-              <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#F4F4F2] pt-4 sm:mt-6">
-                <div className="flex min-w-0 items-center gap-2">
-                  <div className="h-6 w-6 shrink-0 rounded-full bg-[#E4E4E2]" />
-                  <span className="truncate text-[11px] font-medium text-[#636E72]">{glaze.authorName}</span>
-                </div>
-                <span className="shrink-0 text-[11px] text-[#8a168a]">
-                  {toMillis(glaze.createdAt)
-                    ? new Date(toMillis(glaze.createdAt) as number).toLocaleDateString()
-                    : 'Reciente'}
-                </span>
-              </div>
-            </div>
-          </motion.div>
-              ))}
+          <section className="space-y-3">
+            {highlightInventoryAlerts && <h3 className="px-1 text-sm font-bold">Resto del inventario</h3>}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {pagedGlazes.map((glaze, i) => renderCard(glaze, i))}
             </div>
             {remainingCount > 0 && (
               <div ref={loadMoreRef} className="flex justify-center pt-2">
                 <button
                   type="button"
                   onClick={() => setVisibleCount(count => count + PAGE_SIZE)}
-                  className="min-h-11 rounded-xl border border-[#E4E4E2] bg-white px-6 py-2.5 text-sm font-medium text-[#2D3436] hover:bg-[#F7F7F5]"
+                  className="h-11 rounded-full border border-[#E6E6E6] bg-[#FDFDFD] px-6 text-[13px] font-medium hover:bg-[#F2F2F2]"
                 >
                   Mostrar más ({remainingCount})
                 </button>
               </div>
             )}
-          </div>
-        </>
+          </section>
+        </div>
       )}
+
+      {/* Barra de acciones de la selección: abajo, al alcance del pulgar */}
+      <AnimatePresence>
+        {isSelectionMode && (
+          <motion.div
+            key="selection-bar"
+            initial={{ y: 80, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 80, opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E6E6E6] bg-[#FDFDFD] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-6px_20px_rgba(0,0,0,0.06)] lg:inset-x-auto lg:bottom-6 lg:left-1/2 lg:-translate-x-1/2 lg:rounded-full lg:border lg:px-3 lg:pb-3"
+          >
+            <div className="mx-auto flex max-w-md items-center gap-2 lg:max-w-none">
+              <button
+                type="button"
+                onClick={() => setSelectedIds(selectedIds.length === filteredGlazes.length ? [] : filteredGlazes.map(g => g.displayId))}
+                className="h-11 shrink-0 rounded-full px-3 text-[13px] font-medium hover:bg-[#F2F2F2]"
+              >
+                {selectedIds.length === filteredGlazes.length && filteredGlazes.length > 0 ? 'Ninguna' : 'Todas'}
+              </button>
+              {isAdmin ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleBulkExport}
+                    disabled={isExporting || selectedIds.length === 0}
+                    className="flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-[#1A1A1A] px-4 text-[13px] font-semibold text-white disabled:opacity-40"
+                  >
+                    {isExporting ? <Loader2 size={17} className="animate-spin" /> : <Download size={17} strokeWidth={1.8} />}
+                    <span className="truncate">{isExporting ? 'Descargando…' : `PDF (${selectedIds.length})`}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleBulkDelete}
+                    disabled={isDeleting || selectedIds.length === 0}
+                    aria-label={`Eliminar ${selectedIds.length} fichas`}
+                    className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#FCE6E4] px-4 text-[13px] font-semibold text-[#C5221A] disabled:opacity-40"
+                  >
+                    {isDeleting ? <Loader2 size={17} className="animate-spin" /> : <Trash2 size={17} strokeWidth={1.8} />}
+                    <span className="hidden sm:inline">Eliminar</span>
+                  </button>
+                </>
+              ) : (
+                <span className="flex-1 text-center text-xs text-[#6B6B6B]">Solo un administrador puede exportar o eliminar.</span>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

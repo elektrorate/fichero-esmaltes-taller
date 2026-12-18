@@ -50,35 +50,35 @@ export default function FiringPhasesModal({ open, onClose }: Props) {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="flex max-h-[85dvh] w-full max-w-2xl flex-col overflow-hidden rounded-[28px] bg-white shadow-xl"
+            className="flex max-h-[85dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-white shadow-xl"
           >
-            <div className="flex items-center justify-between border-b border-[#F4F4F2] px-6 py-4">
+            <div className="flex items-center justify-between border-b border-[#F2F2F2] px-6 py-4">
               <div>
-                <h3 className="text-lg font-semibold tracking-tight">Fases de Cocción Cerámica</h3>
-                <p className="mt-0.5 text-xs text-[#85929E]">
+                <h3 className="text-base font-bold tracking-[-0.15px]">Fases de Cocción Cerámica</h3>
+                <p className="mt-0.5 text-xs text-[#8A8A8A]">
                   Referencia didáctica. Las temperaturas son orientativas y varían según pasta, esmalte y horno.
                 </p>
               </div>
-              <button onClick={onClose} className="rounded-lg p-1.5 text-[#B2BEC3] hover:bg-[#F4F4F2] hover:text-[#2D3436]" aria-label="Cerrar">
+              <button onClick={onClose} className="rounded-lg p-1.5 text-[#A3A3A3] hover:bg-[#F2F2F2] hover:text-[#1A1A1A]" aria-label="Cerrar">
                 <X size={20} />
               </button>
             </div>
             <div className="space-y-3 overflow-y-auto px-6 py-5">
               {PHASES.map((p) => (
-                <div key={p.title} className="rounded-2xl border border-[#F0F0EE] bg-[#F9F9F7] p-4">
-                  <h4 className="text-sm font-semibold text-[#2D3436]">{p.title}</h4>
-                  <p className="mt-1 text-sm leading-relaxed text-[#636E72]">{p.body}</p>
+                <div key={p.title} className="rounded-2xl border border-[#EFEFEF] bg-[#FAFAFA] p-4">
+                  <h4 className="text-sm font-semibold text-[#1A1A1A]">{p.title}</h4>
+                  <p className="mt-1 text-sm leading-relaxed text-[#6B6B6B]">{p.body}</p>
                 </div>
               ))}
-              <p className="pt-1 text-xs leading-relaxed text-[#85929E]">
+              <p className="pt-1 text-xs leading-relaxed text-[#8A8A8A]">
                 Este software es un editor y planificador de programas: no sustituye las recomendaciones del fabricante
                 ni la observación mediante conos testigo, y no realiza ninguna simulación física exacta del horno.
               </p>
             </div>
-            <div className="border-t border-[#F4F4F2] p-4">
+            <div className="border-t border-[#F2F2F2] p-4">
               <button
                 onClick={onClose}
-                className="w-full rounded-xl bg-[#2D3436] py-3 text-sm font-medium text-white hover:bg-black"
+                className="w-full rounded-full bg-[#1A1A1A] py-3 text-sm font-medium text-white hover:bg-black"
               >
                 Entendido
               </button>

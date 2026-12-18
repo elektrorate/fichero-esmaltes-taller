@@ -36,7 +36,7 @@ const TABS = [
 type TabId = (typeof TABS)[number]['id'];
 
 const fieldInput =
-  'w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2 text-sm outline-none focus:border-[#2D3436] focus:bg-white';
+  'w-full rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 py-2 text-sm outline-none focus:border-[#1A1A1A] focus:bg-white';
 
 const TYPE_LABEL: Record<FiringProgram['type'], string> = {
   bisque: 'Bizcochado',
@@ -46,15 +46,15 @@ const TYPE_LABEL: Record<FiringProgram['type'], string> = {
 
 function Chip({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-[#F9F9F7] p-3">
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-[#85929E]">{label}</p>
-      <p className="mt-0.5 text-sm font-semibold text-[#2D3436]">{value}</p>
+    <div className="rounded-xl bg-[#FAFAFA] p-3">
+      <p className="text-[10px] font-semibold uppercase tracking-widest text-[#8A8A8A]">{label}</p>
+      <p className="mt-0.5 text-sm font-semibold text-[#1A1A1A]">{value}</p>
     </div>
   );
 }
 
 function Label({ children }: { children: React.ReactNode }) {
-  return <label className="text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">{children}</label>;
+  return <label className="text-xs font-medium text-[#6B6B6B]">{children}</label>;
 }
 
 function TextField({
@@ -97,7 +97,7 @@ function NumberField({
   return (
     <div className="space-y-1.5">
       <Label>{label}</Label>
-      <div className="flex items-center rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] focus-within:border-[#2D3436]">
+      <div className="flex items-center rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] focus-within:border-[#1A1A1A]">
         <input
           type="number"
           inputMode="decimal"
@@ -107,7 +107,7 @@ function NumberField({
           placeholder={placeholder}
           className="w-full min-w-0 rounded-l-xl bg-transparent px-3 py-2 text-sm outline-none"
         />
-        {suffix && <span className="pr-3 text-xs font-medium text-[#636E72]">{suffix}</span>}
+        {suffix && <span className="pr-3 text-xs font-medium text-[#6B6B6B]">{suffix}</span>}
       </div>
     </div>
   );
@@ -174,8 +174,8 @@ function MultiChipField({
             className={cn(
               'rounded-full border px-3 py-1.5 text-xs font-medium transition-all',
               selected.includes(o)
-                ? 'border-[#2D3436] bg-[#2D3436] text-white'
-                : 'border-[#E4E4E2] bg-white text-[#636E72] hover:border-[#2D3436] hover:text-[#2D3436]'
+                ? 'border-[#1A1A1A] bg-[#1A1A1A] text-white'
+                : 'border-[#E6E6E6] bg-white text-[#6B6B6B] hover:border-[#1A1A1A] hover:text-[#1A1A1A]'
             )}
           >
             {o}
@@ -338,25 +338,27 @@ export default function GlazeTechModules({ value, onChange }: GlazeTechModulesPr
   };
 
   return (
-    <div className="overflow-hidden rounded-[24px] bg-white shadow-sm">
-      <div className="border-b border-[#F4F4F2] p-6 pb-0">
+    <div className="overflow-hidden rounded-2xl border border-[#E6E6E6] bg-[#FDFDFD] shadow-[0_4px_12px_rgba(0,0,0,0.035)]">
+      <div className="border-b border-[#EFEFEF] p-4 pb-0 lg:p-6 lg:pb-0">
         <div className="flex items-center gap-2">
-          <h4 className="text-[13px] font-bold uppercase tracking-widest text-[#8a168a]">Módulos Técnicos</h4>
+          <h4 className="text-base font-bold tracking-[-0.15px]">Módulos técnicos</h4>
         </div>
-        <p className="mt-1 text-xs text-[#636E72]">
+        <p className="mt-1 text-xs text-[#6B6B6B]">
           Información técnica ampliada. Todos los campos son opcionales.
         </p>
-        <div className="mt-4 grid grid-cols-1 gap-1.5 pb-4 sm:flex sm:flex-wrap">
+        <div className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 pb-4 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:px-0" role="tablist">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
+              role="tab"
+              aria-selected={tab === id}
               onClick={() => setTab(id)}
               className={cn(
-                'flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all sm:justify-start',
+                'flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors',
                 tab === id
-                  ? 'bg-[#2D3436] text-white shadow-sm'
-                  : 'bg-[#F7F7F5] text-[#636E72] hover:bg-[#F4F4F2] hover:text-[#2D3436]'
+                  ? 'bg-[#1A1A1A] text-white'
+                  : 'border border-[#E6E6E6] text-[#4A4A4A] hover:bg-[#F2F2F2]'
               )}
             >
               <Icon size={14} />
@@ -366,7 +368,7 @@ export default function GlazeTechModules({ value, onChange }: GlazeTechModulesPr
         </div>
       </div>
 
-      <div className="p-6">
+      <div className="p-4 lg:p-6">
         {tab === 'specs' && (
           <div className="space-y-5">
             <div className="space-y-4">
@@ -463,7 +465,7 @@ export default function GlazeTechModules({ value, onChange }: GlazeTechModulesPr
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <Label>Programa de cocción</Label>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-[#636E72]">
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-[#6B6B6B]">
                     La curva no se edita aquí: pulsa un programa de abajo para vincularlo a esta ficha. Así se muestra en
                     la ficha pública.
                   </p>
@@ -473,7 +475,7 @@ export default function GlazeTechModules({ value, onChange }: GlazeTechModulesPr
                   onClick={() => {
                     window.location.hash = '#/firing-curve';
                   }}
-                  className="flex items-center gap-1.5 rounded-xl border border-[#E4E4E2] px-4 py-2 text-sm font-medium text-[#2D3436] hover:bg-[#F7F7F5]"
+                  className="flex items-center gap-1.5 rounded-xl border border-[#E6E6E6] px-4 py-2 text-sm font-medium text-[#1A1A1A] hover:bg-[#F5F5F5]"
                 >
                   <ExternalLink size={15} />
                   Crear / editar en «Curva de Cocción»
@@ -482,7 +484,7 @@ export default function GlazeTechModules({ value, onChange }: GlazeTechModulesPr
 
               {/* Presets del sistema */}
               <div className="space-y-2">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">Presets del sistema</p>
+                <p className="text-xs font-medium text-[#6B6B6B]">Presets del sistema</p>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {systemPrograms.map(({ program, maxTemp }) => (
                     <button
@@ -492,12 +494,12 @@ export default function GlazeTechModules({ value, onChange }: GlazeTechModulesPr
                       className={cn(
                         'flex flex-col items-start rounded-2xl border p-3 text-left transition-all',
                         selectedProgram?.id === program.id
-                          ? 'border-[#8a168a] bg-[#8a168a]/5 shadow-sm'
-                          : 'border-[#E4E4E2] bg-[#F7F7F5] hover:border-[#2D3436] hover:bg-white',
+                          ? 'border-[#EE3B2B] bg-[#EE3B2B]/5 shadow-sm'
+                          : 'border-[#E6E6E6] bg-[#F5F5F5] hover:border-[#1A1A1A] hover:bg-white',
                       )}
                     >
-                      <span className="text-sm font-semibold text-[#2D3436]">{program.name}</span>
-                      <span className="mt-0.5 text-[11px] text-[#85929E]">
+                      <span className="text-sm font-semibold text-[#1A1A1A]">{program.name}</span>
+                      <span className="mt-0.5 text-[11px] text-[#8A8A8A]">
                         {TYPE_LABEL[program.type]} · {Math.round(maxTemp)} °C
                       </span>
                     </button>
@@ -507,9 +509,9 @@ export default function GlazeTechModules({ value, onChange }: GlazeTechModulesPr
 
               {/* Mis curvas guardadas */}
               <div className="space-y-2">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">Mis curvas guardadas</p>
+                <p className="text-xs font-medium text-[#6B6B6B]">Mis curvas guardadas</p>
                 {userPrograms.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-[#E4E4E2] p-3 text-center text-xs text-[#B2BEC3]">
+                  <div className="rounded-xl border border-dashed border-[#E6E6E6] p-3 text-center text-xs text-[#A3A3A3]">
                     Aún no tienes curvas guardadas. Crea una en «Curva de Cocción».
                   </div>
                 ) : (
@@ -522,12 +524,12 @@ export default function GlazeTechModules({ value, onChange }: GlazeTechModulesPr
                         className={cn(
                           'flex flex-col items-start rounded-2xl border p-3 text-left transition-all',
                           selectedProgram?.id === p.id
-                            ? 'border-[#8a168a] bg-[#8a168a]/5 shadow-sm'
-                            : 'border-[#E4E4E2] bg-[#F7F7F5] hover:border-[#2D3436] hover:bg-white',
+                            ? 'border-[#EE3B2B] bg-[#EE3B2B]/5 shadow-sm'
+                            : 'border-[#E6E6E6] bg-[#F5F5F5] hover:border-[#1A1A1A] hover:bg-white',
                         )}
                       >
-                        <span className="text-sm font-semibold text-[#2D3436]">{p.name}</span>
-                        <span className="mt-0.5 text-[11px] text-[#85929E]">
+                        <span className="text-sm font-semibold text-[#1A1A1A]">{p.name}</span>
+                        <span className="mt-0.5 text-[11px] text-[#8A8A8A]">
                           {TYPE_LABEL[p.type]}
                           {p.cone ? ` · Cono ${p.cone}` : ''}
                         </span>
@@ -559,10 +561,10 @@ export default function GlazeTechModules({ value, onChange }: GlazeTechModulesPr
 
                 <FiringCurveChart program={selectedProgram} result={curveResult} />
 
-                <div className="overflow-x-auto rounded-2xl border border-[#E4E4E2]">
+                <div className="overflow-x-auto rounded-2xl border border-[#E6E6E6]">
                   <table className="w-full min-w-[560px] text-sm">
                     <thead>
-                      <tr className="border-b border-[#E4E4E2] text-left text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">
+                      <tr className="border-b border-[#E6E6E6] text-left text-xs font-medium text-[#6B6B6B]">
                         <th className="px-3 py-2">#</th>
                         <th className="px-3 py-2">Tipo</th>
                         <th className="px-3 py-2 text-right">Inicio</th>
@@ -571,10 +573,10 @@ export default function GlazeTechModules({ value, onChange }: GlazeTechModulesPr
                         <th className="px-3 py-2 text-right">Acumulado</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#F4F4F2]">
+                    <tbody className="divide-y divide-[#F2F2F2]">
                       {curveResult.segments.map((s) => (
                         <tr key={s.segmentId}>
-                          <td className="px-3 py-2 text-[#B2BEC3]">{s.index + 1}</td>
+                          <td className="px-3 py-2 text-[#A3A3A3]">{s.index + 1}</td>
                           <td className="px-3 py-2">
                             <span
                               className={cn(
@@ -589,12 +591,12 @@ export default function GlazeTechModules({ value, onChange }: GlazeTechModulesPr
                               {s.type === 'hold' ? 'Meseta' : s.direction === 'down' ? 'Rampa ↓' : 'Rampa ↑'}
                             </span>
                           </td>
-                          <td className="px-3 py-2 text-right font-mono text-[#636E72]">{Math.round(s.startTemp)}</td>
-                          <td className="px-3 py-2 text-right font-mono text-[#636E72]">{Math.round(s.endTemp)}</td>
-                          <td className="px-3 py-2 text-right font-mono text-[#636E72]">
+                          <td className="px-3 py-2 text-right font-mono text-[#6B6B6B]">{Math.round(s.startTemp)}</td>
+                          <td className="px-3 py-2 text-right font-mono text-[#6B6B6B]">{Math.round(s.endTemp)}</td>
+                          <td className="px-3 py-2 text-right font-mono text-[#6B6B6B]">
                             {s.type === 'hold' ? formatDuration(s.durationMin) : `${Math.round(s.rate ?? 0)} °C/h`}
                           </td>
-                          <td className="px-3 py-2 text-right font-mono text-[#636E72]">{formatDuration(s.endTimeMin)}</td>
+                          <td className="px-3 py-2 text-right font-mono text-[#6B6B6B]">{formatDuration(s.endTimeMin)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -684,14 +686,14 @@ export default function GlazeTechModules({ value, onChange }: GlazeTechModulesPr
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <h5 className="text-xs font-bold uppercase tracking-widest text-[#2D3436]">
+                  <h5 className="text-sm font-semibold text-[#1A1A1A]">
                     Fotografías de referencia
                   </h5>
-                  <p className="text-[11px] text-[#636E72]">
+                  <p className="text-[11px] text-[#6B6B6B]">
                     Sube, elimina o reordena imágenes de aplicación con descripción opcional.
                   </p>
                 </div>
-                <label className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#2D3436] px-3 py-2 text-xs font-bold text-white hover:bg-black">
+                <label className="flex cursor-pointer items-center gap-1.5 rounded-full bg-[#1A1A1A] px-3 py-2 text-xs font-bold text-white hover:bg-black">
                   <ImagePlus size={14} />
                   Añadir foto
                   <input type="file" accept="image/*" className="hidden" onChange={handlePhotoUpload} />
@@ -699,18 +701,18 @@ export default function GlazeTechModules({ value, onChange }: GlazeTechModulesPr
               </div>
 
               {photos.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-[#E4E4E2] p-8 text-center text-xs text-[#B2BEC3]">
+                <div className="rounded-xl border border-dashed border-[#E6E6E6] p-8 text-center text-xs text-[#A3A3A3]">
                   Sin fotografías de referencia.
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {photos.map((photo, idx) => (
-                    <div key={idx} className="overflow-hidden rounded-2xl border border-[#E4E4E2] bg-[#F7F7F5]">
+                    <div key={idx} className="overflow-hidden rounded-2xl border border-[#E6E6E6] bg-[#F5F5F5]">
                       <div className="aspect-[4/3] overflow-hidden bg-white">
                         {photo.url ? (
                           <img src={photo.url} alt={`Referencia ${idx + 1}`} className="h-full w-full object-cover" />
                         ) : (
-                          <div className="flex h-full items-center justify-center text-[#B2BEC3]">
+                          <div className="flex h-full items-center justify-center text-[#A3A3A3]">
                             <ImagePlus size={28} strokeWidth={1} />
                           </div>
                         )}
@@ -720,14 +722,14 @@ export default function GlazeTechModules({ value, onChange }: GlazeTechModulesPr
                           value={photo.caption || ''}
                           onChange={(e) => updatePhoto(idx, { caption: e.target.value })}
                           placeholder="Descripción (ej. Pasta blanca, dos capas, cono 8)"
-                          className="w-full rounded-lg border border-[#E4E4E2] bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[#2D3436]"
+                          className="w-full rounded-lg border border-[#E6E6E6] bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[#1A1A1A]"
                         />
                         <div className="flex items-center justify-end gap-1">
                           <button
                             type="button"
                             disabled={idx === 0}
                             onClick={() => movePhoto(idx, -1)}
-                            className="rounded-lg p-1.5 text-[#636E72] hover:bg-white disabled:opacity-30"
+                            className="rounded-lg p-1.5 text-[#6B6B6B] hover:bg-white disabled:opacity-30"
                           >
                             <ArrowUp size={14} />
                           </button>
@@ -735,7 +737,7 @@ export default function GlazeTechModules({ value, onChange }: GlazeTechModulesPr
                             type="button"
                             disabled={idx === photos.length - 1}
                             onClick={() => movePhoto(idx, 1)}
-                            className="rounded-lg p-1.5 text-[#636E72] hover:bg-white disabled:opacity-30"
+                            className="rounded-lg p-1.5 text-[#6B6B6B] hover:bg-white disabled:opacity-30"
                           >
                             <ArrowDown size={14} />
                           </button>

@@ -4,8 +4,9 @@ import { Comment, Glaze, UserProfile } from '../types';
 import { STATUS_LABELS } from '../constants';
 import { motion } from 'motion/react';
 import GlazeTechSections from './GlazeTechSections';
-import { ArrowLeft, Edit2, Share2, Printer, MessageSquare, User, Calendar, Tag, Thermometer, FlaskConical, Download, Loader2 } from 'lucide-react';
+import { ArrowLeft, Edit2, Share2, Printer, MessageSquare, User, Calendar, Tag, Thermometer, FlaskConical, Download, Loader2, Send } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { StatusPill, Initial } from './ui';
 
 interface GlazeDetailProps {
   id: string;
@@ -90,8 +91,8 @@ export default function GlazeDetail({ id, initialCopyIndex = null, profile = nul
     }
   };
 
-  if (loading) return <div className="py-20 text-center text-[#636E72]">Cargando ficha técnica...</div>;
-  if (!glaze) return <div className="py-20 text-center text-[#636E72]">{loadError || 'Ficha no encontrada.'}</div>;
+  if (loading) return <div className="py-20 text-center text-[#6B6B6B]">Cargando ficha técnica...</div>;
+  if (!glaze) return <div className="py-20 text-center text-[#6B6B6B]">{loadError || 'Ficha no encontrada.'}</div>;
   const activeCopy = activeCopyIndex >= 0 ? glaze.copies?.[activeCopyIndex] : null;
   const visibleGlaze = activeCopy || glaze;
   // Las secciones técnicas se muestran/exportan desde la entidad visible (copia activa
@@ -110,328 +111,253 @@ export default function GlazeDetail({ id, initialCopyIndex = null, profile = nul
   const isRepositoryStatus = visibleGlaze.status === 'validated' || visibleGlaze.status === 'published';
   const showCopySelector = (glaze.copies?.length || 0) > 0;
 
+  const handleShare = async () => {
+    const text = `${visibleGlaze.name} · ${visibleGlaze.code}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: visibleGlaze.name, text });
+      } else {
+        await navigator.clipboard.writeText(text);
+        alert('Nombre y código copiados al portapapeles.');
+      }
+    } catch {
+      // El usuario canceló el diálogo de compartir.
+    }
+  };
+
+  const recipeTotal = visibleGlaze.recipe.base.reduce((acc, i) => acc + i.amount, 0);
+  const createdMs = toMillis(visibleGlaze.createdAt);
+  const facts: { label: string; value: string; icon?: typeof Thermometer }[] = [
+    { label: 'Color', value: visibleGlaze.color || '—' },
+    { label: 'Acabado', value: visibleGlaze.finish || '—' },
+    { label: 'Textura', value: visibleGlaze.texture || '—' },
+    { label: 'Uso', value: visibleGlaze.usage && visibleGlaze.usage.length > 0 ? visibleGlaze.usage.join(', ') : 'No especificado' },
+    { label: 'Temperatura', value: visibleGlaze.temperature ? `${visibleGlaze.temperature}${/^\d+$/.test(visibleGlaze.temperature) ? ' °C' : ''}` : 'No especificada', icon: Thermometer },
+    { label: 'Atmósfera', value: visibleGlaze.atmosphere || 'Oxidación', icon: FlaskConical },
+    { label: 'Pasta', value: visibleGlaze.clayBody || 'Gres / Porcelana', icon: Tag },
+    { label: 'Autor', value: visibleGlaze.authorName || '—', icon: User },
+    { label: 'Creado', value: createdMs ? new Date(createdMs as number).toLocaleDateString('es-ES') : 'Reciente', icon: Calendar },
+  ];
+
+  const cardClass = 'rounded-2xl border border-[#E6E6E6] bg-[#FDFDFD] p-4 shadow-[0_4px_12px_rgba(0,0,0,0.035)] lg:p-6';
+  const iconButton = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#E6E6E6] bg-[#FDFDFD] text-[#1A1A1A] hover:bg-[#F2F2F2] disabled:opacity-60';
+
+  const recipeTable = (title: string, items: { material: string; amount: number }[], total?: number) => (
+    <div>
+      <h3 className="mb-1 text-[13px] font-semibold text-[#6B6B6B]">{title}</h3>
+      {items.length === 0 ? (
+        <p className="py-3 text-sm text-[#737373]">Sin materiales.</p>
+      ) : (
+        <table className="w-full text-sm">
+          <thead className="sr-only"><tr><th>Material</th><th>Cantidad</th></tr></thead>
+          <tbody className="divide-y divide-[#EFEFEF]">
+            {items.map((item, i) => (
+              <tr key={i}>
+                <td className="py-2.5 pr-3 [overflow-wrap:anywhere]">{item.material}</td>
+                <td className="whitespace-nowrap py-2.5 text-right font-semibold tabular-nums">{item.amount.toFixed(1)}</td>
+              </tr>
+            ))}
+            {total !== undefined && (
+              <tr className="border-t-2 border-[#1A1A1A]">
+                <td className="pt-3 font-bold">Total base</td>
+                <td className="pt-3 text-right font-bold tabular-nums">{total.toFixed(1)}</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+
   // En móvil la fórmula es lo primero que se consulta en el taller: los
   // comentarios bajan después de la receta y las observaciones.
   const commentsSection = (
-          <div className="rounded-[24px] bg-white p-5 shadow-sm space-y-6 sm:rounded-[32px] sm:p-8">
-            <div className="flex items-center gap-2">
-              <MessageSquare size={18} className="text-[#2D3436]" />
-              <h4 className="text-sm font-bold uppercase tracking-widest">Comentarios Internos</h4>
+    <section className={cardClass} aria-labelledby="comments-title">
+      <h2 id="comments-title" className="flex items-center gap-2 text-base font-bold tracking-[-0.15px]">
+        <MessageSquare size={18} strokeWidth={1.7} className="text-[#EE3B2B]" />
+        Comentarios internos
+        {comments.length > 0 && <span className="text-sm font-normal text-[#737373]">{comments.length}</span>}
+      </h2>
+      <div className="mt-4 max-h-[320px] space-y-3 overflow-y-auto">
+        {comments.map((comment) => (
+          <div key={comment.id} className="flex gap-2.5">
+            <Initial name={comment.authorName} className="mt-0.5" />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="truncate text-[13px] font-semibold">{comment.authorName}</span>
+                <span className="shrink-0 text-[11px] text-[#737373] tabular-nums">
+                  {toMillis(comment.createdAt)
+                    ? new Date(toMillis(comment.createdAt) as number).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    : 'Ahora'}
+                </span>
+              </div>
+              <p className="mt-1 rounded-2xl rounded-tl-md bg-[#F5F5F5] px-3 py-2.5 text-[13px] leading-[18px]">{comment.text}</p>
             </div>
-            
-            <div className="max-h-[300px] overflow-y-auto space-y-4 pr-2">
-              {comments.map((comment) => (
-                <div key={comment.id} className="space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-[#2D3436]">{comment.authorName}</span>
-                    <span className="text-[9px] text-[#8a168a]">
-                      {toMillis(comment.createdAt)
-                        ? new Date(toMillis(comment.createdAt) as number).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                        : 'Ahora'}
-                    </span>
-                  </div>
-                  <p className="rounded-2xl bg-[#F7F7F5] p-3 text-xs text-[#636E72]">{comment.text}</p>
-                </div>
-              ))}
-              {comments.length === 0 && (
-                <p className="py-4 text-center text-xs text-[#8a168a]">No hay comentarios aún.</p>
-              )}
-            </div>
-
-            <form onSubmit={handleAddComment} className="relative">
-              <input 
-                value={newComment}
-                onChange={e => setNewComment(e.target.value)}
-                placeholder="Escribe un comentario..."
-                className="w-full rounded-2xl border border-[#E4E4E2] bg-[#F7F7F5] px-4 py-3 pr-14 text-xs outline-none focus:border-[#2D3436] focus:bg-white"
-              />
-              <button type="submit" aria-label="Enviar comentario" className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl bg-[#2D3436] text-white hover:bg-black">
-                <ChevronRight size={16} />
-              </button>
-            </form>
           </div>
+        ))}
+        {comments.length === 0 && <p className="py-2 text-sm text-[#737373]">Aún no hay comentarios.</p>}
+      </div>
+      <form onSubmit={handleAddComment} className="mt-4 flex items-center gap-2">
+        <input
+          value={newComment}
+          onChange={e => setNewComment(e.target.value)}
+          placeholder="Escribe un comentario..."
+          aria-label="Nuevo comentario"
+          className="h-11 min-w-0 flex-1 rounded-full border border-[#E6E6E6] bg-[#F5F5F5] px-4 text-sm outline-none focus:border-[#1A1A1A] focus:bg-white"
+        />
+        <button type="submit" disabled={!newComment.trim()} aria-label="Enviar comentario" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1A1A1A] text-white hover:bg-black disabled:opacity-30">
+          <Send size={17} strokeWidth={1.8} />
+        </button>
+      </form>
+    </section>
   );
 
   return (
-    <div className="space-y-4 sm:space-y-8">
-      <div className="flex flex-col gap-3 sm:gap-4 xl:flex-row xl:items-center xl:justify-between">
-        <button onClick={onBack} className="-ml-1 flex min-h-10 w-fit items-center gap-2 px-1 text-sm font-medium text-[#636E72] hover:text-[#2D3436]">
-          <ArrowLeft size={18} />
-          Volver al repositorio
+    <div className="space-y-4 lg:space-y-6">
+      <div className="flex items-center justify-between gap-2">
+        <button onClick={onBack} className="-ml-1 flex h-11 items-center gap-2 rounded-full pl-1 pr-3 text-sm font-medium hover:bg-[#EAEAEA]">
+          <ArrowLeft size={20} strokeWidth={1.7} />
+          Volver
         </button>
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          {showCopySelector && (
-            <div className="grid w-full grid-cols-4 items-center gap-1 rounded-2xl border border-[#E4E4E2] bg-white p-1.5 shadow-sm sm:flex sm:w-auto sm:flex-wrap sm:gap-2 sm:p-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveCopyIndex(-1);
-                  setActiveImage(null);
-                }}
-                className={cn(
-                  "min-h-9 whitespace-nowrap rounded-xl px-2 py-2 text-[11px] font-bold uppercase tracking-wide transition-all sm:px-4 sm:text-xs",
-                  activeCopyIndex === -1 ? "bg-[#2D3436] text-white" : "text-[#636E72] hover:bg-[#F7F7F5] hover:text-[#2D3436]"
-                )}
-              >
-                Original
-              </button>
-              {[0, 1, 2].map((index) => {
-                const copy = glaze.copies?.[index];
-                return (
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={handleShare} className={iconButton} aria-label="Compartir" title="Compartir">
+            <Share2 size={18} strokeWidth={1.7} />
+          </button>
+          {profile?.role === 'admin' && (
+            <button type="button" onClick={() => window.print()} className={cn(iconButton, 'max-sm:hidden')} aria-label="Imprimir" title="Imprimir">
+              <Printer size={18} strokeWidth={1.7} />
+            </button>
+          )}
+          {profile?.role === 'admin' && (
+            <button type="button" onClick={handleExportPDF} disabled={isExporting} className={cn(iconButton, 'w-auto gap-2 px-4 text-[13px] font-medium')} title="Exportar PDF">
+              {isExporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download size={18} strokeWidth={1.7} />}
+              PDF
+            </button>
+          )}
+          <button onClick={() => onEdit(activeCopyIndex >= 0 ? activeCopyIndex : null)} className="hidden h-11 items-center gap-2 rounded-full bg-[#1A1A1A] px-5 text-[13px] font-semibold text-white hover:bg-black lg:flex">
+            <Edit2 size={17} strokeWidth={1.8} />
+            Editar ficha
+          </button>
+        </div>
+      </div>
+
+      {showCopySelector && (
+        <div className="-mx-3 overflow-x-auto px-3 [scrollbar-width:none] lg:mx-0 lg:px-0" role="tablist" aria-label="Versiones de la ficha">
+          <div className="inline-flex gap-1 rounded-full bg-[#EAEAEA] p-1">
+            {[-1, ...(glaze.copies || []).map((_, i) => i)].map((index) => {
+              const active = activeCopyIndex === index;
+              return (
                 <button
-                  key={copy?.copyId || index}
+                  key={index}
                   type="button"
-                  disabled={!copy}
-                  onClick={() => {
-                    setActiveCopyIndex(index);
-                    setActiveImage(null);
-                  }}
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => { setActiveCopyIndex(index); setActiveImage(null); }}
                   className={cn(
-                    "min-h-9 whitespace-nowrap rounded-xl px-2 py-2 text-[11px] font-bold uppercase tracking-wide transition-all sm:px-4 sm:text-xs",
-                    activeCopyIndex === index ? "bg-[#8a168a] text-white" : "text-[#636E72] hover:bg-[#F7F7F5] hover:text-[#2D3436]",
-                    !copy && "cursor-not-allowed opacity-40 hover:bg-transparent hover:text-[#636E72]"
+                    'h-9 whitespace-nowrap rounded-full px-4 text-[13px] transition-colors',
+                    active ? 'bg-[#FDFDFD] font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.1)]' : 'text-[#6B6B6B] hover:text-[#1A1A1A]',
                   )}
                 >
-                  Copia {index + 1}
+                  {index === -1 ? 'Original' : `Copia ${index + 1}`}
                 </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(340px,520px)_1fr] lg:gap-6">
+        <div className="overflow-hidden rounded-2xl border border-[#E6E6E6] bg-[#FDFDFD] shadow-[0_4px_12px_rgba(0,0,0,0.035)] lg:self-start">
+          <div className="relative bg-[#EFE6D8]">
+            {(activeImage || visibleGlaze.mainImage) ? (
+              <img
+                src={activeImage || visibleGlaze.mainImage}
+                className="aspect-[4/3] w-full object-cover lg:aspect-[4/5]"
+                alt={visibleGlaze.name}
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <div className="flex aspect-[4/3] items-center justify-center text-sm text-[#6B6B6B]">Sin foto</div>
+            )}
+            <StatusPill status={visibleGlaze.status} label={STATUS_LABELS[visibleGlaze.status]} className="absolute left-3 top-3" />
+          </div>
+          {visibleImages.length > 1 && (
+            <div className="flex gap-2 overflow-x-auto p-3 [scrollbar-width:none]">
+              {visibleImages.map((img, idx) => {
+                const current = (activeImage || visibleGlaze.mainImage) === img;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setActiveImage(img as string)}
+                    aria-label={`Ver foto ${idx + 1}`}
+                    aria-pressed={current}
+                    className={cn('h-14 w-14 shrink-0 overflow-hidden rounded-xl border-2 transition-opacity', current ? 'border-[#1A1A1A]' : 'border-transparent opacity-60 hover:opacity-100')}
+                  >
+                    <img src={img as string} className="h-full w-full object-cover" alt="" referrerPolicy="no-referrer" />
+                  </button>
                 );
               })}
             </div>
           )}
-          {profile?.role === 'admin' && (
-            <button 
-              onClick={handleExportPDF}
-              disabled={isExporting}
-              className="flex min-h-10 items-center gap-2 rounded-xl border border-[#E4E4E2] px-4 py-2 text-sm font-medium text-[#636E72] hover:bg-white disabled:opacity-70"
-              title="Exportar PDF"
-            >
-              {isExporting ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Descargando...
-                </>
-              ) : (
-                <>
-                  <Download size={18} />
-                  PDF
-                </>
-              )}
-            </button>
-          )}
-          {profile?.role === 'admin' && (
-            <button className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E4E4E2] text-[#636E72] hover:bg-white">
-              <Printer size={18} />
-            </button>
-          )}
-          <button className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E4E4E2] text-[#636E72] hover:bg-white">
-            <Share2 size={18} />
-          </button>
-          <button onClick={() => onEdit(activeCopyIndex >= 0 ? activeCopyIndex : null)} className="flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-[#2D3436] px-6 py-2.5 text-sm font-medium text-white hover:bg-black sm:flex-none">
-            <Edit2 size={18} />
-            Editar Ficha
-          </button>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-[minmax(360px,580px)_1fr]">
-        {/* Left Column: Photo */}
-        <div className="space-y-6">
-          <div className="w-full overflow-hidden rounded-[24px] bg-white shadow-sm sm:rounded-[32px]">
-            <img 
-              src={activeImage || visibleGlaze.mainImage || `https://picsum.photos/seed/${glaze.id}/800/600`} 
-              className="w-full aspect-[4/3] object-cover transition-all duration-300 sm:aspect-[8/10]" 
-              alt={visibleGlaze.name} 
-              referrerPolicy="no-referrer"
-            />
-            {visibleImages.length > 1 && (
-              <div className="flex gap-3 overflow-x-auto border-t border-[#F4F4F2] p-3 sm:p-4">
-                {visibleImages.map((img, idx) => (
-                  <button 
-                    key={idx}
-                    onClick={() => setActiveImage(img as string)}
-                    className={cn(
-                      "h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition-all",
-                      (activeImage || visibleGlaze.mainImage) === img ? "border-[#2D3436] opacity-100" : "border-transparent opacity-60 hover:opacity-100"
-                    )}
-                  >
-                    <img src={img as string} className="h-full w-full object-cover" alt="Thumbnail" referrerPolicy="no-referrer" />
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
         </div>
 
-        {/* Right Column: Name, Tech Data, Firing Details, Comments */}
-        <div className="space-y-4 sm:space-y-6">
-          <div className="rounded-[24px] bg-white p-5 shadow-sm sm:rounded-[32px] sm:p-8">
-            <div className="flex flex-col-reverse items-start gap-3 sm:flex-row sm:justify-between">
-              <div className="min-w-0">
-                <h1 className="break-words text-2xl font-semibold tracking-tight sm:text-3xl">{visibleGlaze.name}</h1>
-                <p className="mt-1 text-sm font-bold uppercase tracking-[0.2em] text-[#8a168a]">{visibleGlaze.code}</p>
-              </div>
-              <span className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-widest sm:px-4 sm:py-1.5 sm:text-xs ${
-                visibleGlaze.status === 'published' ? 'bg-emerald-100 text-emerald-700' : 
-                visibleGlaze.status === 'pending' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-700'
-              }`}>
-                {STATUS_LABELS[visibleGlaze.status]}
-              </span>
-            </div>
+        <div className="space-y-4 lg:space-y-6">
+          <section className={cardClass}>
+            <h1 className="text-2xl font-bold leading-[30px] tracking-[-0.5px] [overflow-wrap:anywhere] lg:text-[28px] lg:leading-[34px]">{visibleGlaze.name}</h1>
+            <p className="mt-1 text-[13px] tracking-[0.25px] text-[#737373] tabular-nums">{visibleGlaze.code}</p>
+            <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[#EFEFEF] bg-[#EFEFEF] md:grid-cols-3">
+              {facts.map(({ label, value, icon: Icon }) => (
+                <div key={label} className="bg-[#FDFDFD] px-3 py-2.5 [&:last-child:nth-child(odd)]:col-span-2 md:[&:last-child:nth-child(odd)]:col-span-1">
+                  <dt className="flex items-center gap-1.5 text-xs text-[#737373]">
+                    {Icon && <Icon size={12} strokeWidth={1.8} className="text-[#EE3B2B]" />}
+                    {label}
+                  </dt>
+                  <dd className="mt-0.5 text-sm font-medium [overflow-wrap:anywhere]">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
 
-            <div className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5 border-t-2 border-[#8a168a]/30 pt-6 md:grid-cols-4">
-              <div className="space-y-1">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">Color</p>
-                <p className="text-sm font-medium">{visibleGlaze.color}</p>
-              </div>
-              <div className="space-y-1">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">Acabado</p>
-                <p className="text-sm font-medium">{visibleGlaze.finish}</p>
-              </div>
-              <div className="space-y-1">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">Textura</p>
-                <p className="text-sm font-medium">{visibleGlaze.texture}</p>
-              </div>
-              <div className="space-y-1">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">Uso</p>
-                <p className="text-sm font-medium">
-                  {visibleGlaze.usage && visibleGlaze.usage.length > 0 ? visibleGlaze.usage.join(', ') : 'No especificado'}
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-7 border-t-2 border-[#8a168a]/30 pt-6 grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-4">
-              <div className="space-y-1">
-                <div className="flex items-center gap-1.5">
-                  <Thermometer size={12} className="text-[#8a168a]" />
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">Temperatura</p>
-                </div>
-                <p className="text-sm font-medium">{visibleGlaze.temperature || 'No especificada'}</p>
-              </div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-1.5">
-                  <FlaskConical size={12} className="text-[#8a168a]" />
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">Atmósfera</p>
-                </div>
-                <p className="text-sm font-medium">{visibleGlaze.atmosphere || 'Oxidación'}</p>
-              </div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-1.5">
-                  <Tag size={12} className="text-[#8a168a]" />
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">Pasta</p>
-                </div>
-                <p className="text-sm font-medium">{visibleGlaze.clayBody || 'Gres / Porcelana'}</p>
-              </div>
-            </div>
-
-            <div className="mt-7 border-t-2 border-[#8a168a]/30 pt-6">
-              <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-1">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-1.5">
-                    <User size={12} className="text-[#8a168a]" />
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">Autor</p>
-                  </div>
-                  <p className="text-sm font-medium">{visibleGlaze.authorName}</p>
-                </div>
-                <div className="space-y-1">
-                  <div className="flex items-center gap-1.5">
-                    <Calendar size={12} className="text-[#8a168a]" />
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">Creado</p>
-                  </div>
-                  <p className="text-sm font-medium">
-                    {toMillis(visibleGlaze.createdAt)
-                      ? new Date(toMillis(visibleGlaze.createdAt) as number).toLocaleDateString()
-                      : 'Reciente'}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Comments Section (escritorio: junto a los datos; móvil: tras la fórmula) */}
           <div className="hidden lg:block">{commentsSection}</div>
         </div>
       </div>
 
-      {/* Recipe & Observations - Side by Side */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-      {/* Recipe Table */}
-      <div className="rounded-[24px] bg-white p-5 shadow-sm sm:rounded-[32px] sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D5D0CC] pb-4 sm:pb-6">
-          <h3 className="text-lg font-semibold tracking-tight">Fórmula Técnica</h3>
-          <div className="flex gap-4 text-xs font-bold uppercase tracking-widest text-[#8a168a]">
-            <span>Base: {Math.round((visibleGlaze.recipe.totalBase || 0) * 100) / 100}g</span>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6">
+        <section className={cardClass} aria-labelledby="recipe-title">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 id="recipe-title" className="text-base font-bold tracking-[-0.15px]">Fórmula técnica</h2>
+            <span className="text-[13px] text-[#737373] tabular-nums">Base {Math.round((visibleGlaze.recipe.totalBase || 0) * 100) / 100} g</span>
           </div>
-        </div>
-
-        <div className="mt-6 space-y-8 sm:mt-8 sm:space-y-10">
-          <div className="space-y-6">
-            <h4 className="text-xs font-bold uppercase tracking-widest text-[#2D3436]">Composición Base</h4>
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-[#D5D0CC] text-left text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">
-                  <th className="pb-3">Material</th>
-                  <th className="pb-3 text-right">Cantidad</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#D5D0CC]">
-                {visibleGlaze.recipe.base.map((item, i) => (
-                  <tr key={i}>
-                    <td className="break-words py-3 pr-3 font-medium">{item.material}</td>
-                    <td className="whitespace-nowrap py-3 text-right font-mono">{item.amount.toFixed(1)}</td>
-                  </tr>
-                ))}
-                <tr className="bg-[#F7F7F5]/50">
-                  <td className="py-3 font-bold">Total Base</td>
-                  <td className="py-3 text-right font-bold font-mono">
-                    {visibleGlaze.recipe.base.reduce((acc, i) => acc + i.amount, 0).toFixed(1)}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+          <div className="mt-3 space-y-5">
+            {recipeTable('Composición base', visibleGlaze.recipe.base, recipeTotal)}
+            {recipeTable('Adicionales', visibleGlaze.recipe.additional)}
           </div>
+        </section>
 
-          <div className="space-y-6">
-            <h4 className="text-xs font-bold uppercase tracking-widest text-[#2D3436]">Adicionales</h4>
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-[#D5D0CC] text-left text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">
-                  <th className="pb-3">Material</th>
-                  <th className="pb-3 text-right">Cantidad</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#D5D0CC]">
-                {visibleGlaze.recipe.additional.map((item, i) => (
-                  <tr key={i}>
-                    <td className="break-words py-3 pr-3 font-medium">{item.material}</td>
-                    <td className="whitespace-nowrap py-3 text-right font-mono">{item.amount.toFixed(1)}</td>
-                  </tr>
-                ))}
-                {visibleGlaze.recipe.additional.length === 0 && (
-                  <tr><td colSpan={2} className="py-4 text-center text-xs text-[#8a168a]">Sin adicionales</td></tr>
-                )}
-              </tbody>
-            </table>
+        <section className={cardClass} aria-labelledby="obs-title">
+          <h2 id="obs-title" className="text-base font-bold tracking-[-0.15px]">Observaciones de laboratorio</h2>
+          <div className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-[#4A4A4A]">
+            {visibleGlaze.observations || 'Sin observaciones adicionales registradas.'}
           </div>
-        </div>
-      </div>
-
-      {/* Observations */}
-      <div className="rounded-[24px] bg-white p-5 shadow-sm sm:rounded-[32px] sm:p-8">
-        <h3 className="text-lg font-semibold tracking-tight">Observaciones de Laboratorio</h3>
-        <div className="mt-6 text-sm leading-relaxed text-[#636E72] whitespace-pre-wrap">
-          {visibleGlaze.observations || "Sin observaciones adicionales registradas."}
-        </div>
-      </div>
+        </section>
       </div>
 
       <div className="lg:hidden">{commentsSection}</div>
 
-      {/* Extended Tech Modules */}
       <GlazeTechSections glaze={techGlaze} />
+
+      {/* Acción principal al alcance del pulgar en móvil */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E6E6E6] bg-[#FDFDFD]/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md lg:hidden">
+        <button
+          onClick={() => onEdit(activeCopyIndex >= 0 ? activeCopyIndex : null)}
+          className="mx-auto flex h-12 w-full max-w-md items-center justify-center gap-2 rounded-full bg-[#1A1A1A] text-sm font-semibold text-white active:bg-black"
+        >
+          <Edit2 size={17} strokeWidth={1.8} />
+          Editar ficha{activeCopyIndex >= 0 ? ` (copia ${activeCopyIndex + 1})` : ''}
+        </button>
+      </div>
+      <div className="h-16 lg:hidden" aria-hidden="true" />
     </div>
   );
-}
-
-function ChevronRight({ size }: { size: number }) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>;
 }

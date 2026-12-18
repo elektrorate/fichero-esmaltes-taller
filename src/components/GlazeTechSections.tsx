@@ -13,17 +13,17 @@ const hasAny = (...values: Array<string | number | undefined | string[] | undefi
   });
 
 function SubLabel({ children }: { children: React.ReactNode }) {
-  return <p className="text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">{children}</p>;
+  return <p className="text-xs font-medium text-[#6B6B6B]">{children}</p>;
 }
 
 function TextValue({ children }: { children: React.ReactNode }) {
-  return <div className="mt-0.5 text-sm leading-relaxed text-[#2D3436]">{children}</div>;
+  return <div className="mt-0.5 text-sm leading-relaxed text-[#1A1A1A]">{children}</div>;
 }
 
 function RichValue({ children }: { children?: string }) {
   if (!children) return null;
   return (
-    <div className="mt-0.5 text-sm leading-relaxed text-[#2D3436]">
+    <div className="mt-0.5 text-sm leading-relaxed text-[#1A1A1A]">
       <RichText>{children}</RichText>
     </div>
   );
@@ -39,10 +39,10 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-[24px] bg-white p-5 shadow-sm sm:rounded-[32px] sm:p-8">
-      <div className="flex items-center gap-2 border-b border-[#F4F4F2] pb-5">
-        <Icon size={18} className="text-[#8a168a]" />
-        <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
+    <div className="rounded-2xl border border-[#E6E6E6] bg-[#FDFDFD] p-4 shadow-[0_4px_12px_rgba(0,0,0,0.035)] lg:p-6">
+      <div className="flex items-center gap-2 border-b border-[#F2F2F2] pb-5">
+        <Icon size={18} className="text-[#EE3B2B]" />
+        <h3 className="text-base font-bold tracking-[-0.15px]">{title}</h3>
       </div>
       <div className="mt-6 space-y-5">{children}</div>
     </div>
@@ -199,8 +199,8 @@ export default function GlazeTechSections({ glaze }: { glaze: Glaze }) {
                 <SubLabel>Segmentos de cocción</SubLabel>
                 <div className="mt-2 space-y-3 sm:hidden">
                   {segments.map((seg) => (
-                    <div key={seg.index} className="rounded-2xl border border-[#F4F4F2] bg-[#F7F7F5] p-4">
-                      <span className="text-xs font-bold uppercase tracking-widest text-[#8a168a]">
+                    <div key={seg.index} className="rounded-2xl border border-[#F2F2F2] bg-[#F5F5F5] p-4">
+                      <span className="text-sm font-semibold text-[#1A1A1A]">
                         Segmento {seg.index}
                       </span>
                       <div className="mt-3 grid grid-cols-1 gap-3">
@@ -233,7 +233,7 @@ export default function GlazeTechSections({ glaze }: { glaze: Glaze }) {
                 <div className="hidden overflow-x-auto sm:block">
                   <table className="w-full min-w-[560px] text-sm">
                     <thead>
-                      <tr className="border-b border-[#E4E4E2] text-left text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">
+                      <tr className="border-b border-[#E6E6E6] text-left text-xs font-medium text-[#6B6B6B]">
                         <th className="py-2 pr-4">Segmento</th>
                         <th className="py-2 pr-4">Velocidad</th>
                         <th className="py-2 pr-4">T° objetivo</th>
@@ -241,7 +241,7 @@ export default function GlazeTechSections({ glaze }: { glaze: Glaze }) {
                         <th className="py-2">Observaciones</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#F4F4F2]">
+                    <tbody className="divide-y divide-[#F2F2F2]">
                       {segments.map((seg) => (
                         <tr key={seg.index}>
                           <td className="py-2.5 pr-4 font-mono font-semibold">{seg.index}</td>
@@ -254,7 +254,7 @@ export default function GlazeTechSections({ glaze }: { glaze: Glaze }) {
                           <td className="py-2.5 pr-4 font-mono">
                             {seg.soak !== undefined && seg.soak !== 0 ? `${seg.soak} ${seg.soakUnit || 'min'}` : '—'}
                           </td>
-                          <td className="py-2.5 text-[#636E72]">{seg.notes || '—'}</td>
+                          <td className="py-2.5 text-[#6B6B6B]">{seg.notes || '—'}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -353,7 +353,7 @@ export default function GlazeTechSections({ glaze }: { glaze: Glaze }) {
               <div className="mt-2 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {photos.map((photo, idx) => (
                   <figure key={idx}>
-                    <div className="overflow-hidden rounded-2xl border border-[#E4E4E2] bg-[#F7F7F5]">
+                    <div className="overflow-hidden rounded-2xl border border-[#E6E6E6] bg-[#F5F5F5]">
                       <img
                         src={photo.url}
                         alt={photo.caption || `Referencia ${idx + 1}`}
@@ -362,7 +362,7 @@ export default function GlazeTechSections({ glaze }: { glaze: Glaze }) {
                       />
                     </div>
                     {photo.caption && (
-                      <figcaption className="mt-1.5 text-xs text-[#636E72]">{photo.caption}</figcaption>
+                      <figcaption className="mt-1.5 text-xs text-[#6B6B6B]">{photo.caption}</figcaption>
                     )}
                   </figure>
                 ))}

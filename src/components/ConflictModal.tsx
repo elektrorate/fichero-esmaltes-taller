@@ -70,20 +70,20 @@ export default function ConflictModal({
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="conflict-title"
-          className="flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden rounded-[28px] bg-white shadow-xl"
+          className="flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl bg-white shadow-xl"
         >
-          <div className="flex items-start justify-between border-b border-[#F4F4F2] px-6 py-5">
+          <div className="flex items-start justify-between border-b border-[#F2F2F2] px-6 py-5">
             <div className="flex gap-3">
               <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-50">
                 <AlertTriangle size={20} className="text-amber-500" />
               </div>
               <div>
-                <h3 id="conflict-title" className="text-lg font-semibold tracking-tight text-[#2D3436]">
+                <h3 id="conflict-title" className="text-base font-bold tracking-[-0.15px] text-[#1A1A1A]">
                   Esta ficha cambió mientras la editabas
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#85929E]">
+                <p className="mt-1 text-xs leading-relaxed text-[#8A8A8A]">
                   {remoteEditor
-                    ? <>Otra persona (<strong className="text-[#2D3436]">{remoteEditor}</strong>) guardó cambios en esta ficha después de que la abriste. Tu guardado se ha detenido para no perder su trabajo.</>
+                    ? <>Otra persona (<strong className="text-[#1A1A1A]">{remoteEditor}</strong>) guardó cambios en esta ficha después de que la abriste. Tu guardado se ha detenido para no perder su trabajo.</>
                     : <>Se guardaron cambios en esta ficha después de que la abriste. Tu guardado se ha detenido para no perderlos.</>}
                 </p>
               </div>
@@ -92,7 +92,7 @@ export default function ConflictModal({
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="rounded-lg p-1.5 text-[#B2BEC3] hover:bg-[#F4F4F2] hover:text-[#2D3436] disabled:opacity-40"
+              className="rounded-lg p-1.5 text-[#A3A3A3] hover:bg-[#F2F2F2] hover:text-[#1A1A1A] disabled:opacity-40"
               aria-label="Cerrar"
             >
               <X size={20} />
@@ -100,15 +100,15 @@ export default function ConflictModal({
           </div>
 
           {fields.length > 0 && (
-            <div className="border-b border-[#F4F4F2] px-6 py-4">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#85929E]">
+            <div className="border-b border-[#F2F2F2] px-6 py-4">
+              <p className="text-xs font-semibold text-[#8A8A8A]">
                 Campos con cambios distintos
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {visible.map(field => (
                   <span
                     key={field}
-                    className="rounded-lg bg-[#F7F7F5] px-2.5 py-1 text-[11px] font-medium capitalize text-[#2D3436]"
+                    className="rounded-lg bg-[#F5F5F5] px-2.5 py-1 text-[11px] font-medium capitalize text-[#1A1A1A]"
                   >
                     {describeField(field)}
                   </span>
@@ -118,7 +118,7 @@ export default function ConflictModal({
                 <button
                   type="button"
                   onClick={() => setShowAll(value => !value)}
-                  className="mt-2 text-[11px] font-semibold text-[#8a168a] hover:underline"
+                  className="mt-2 text-[11px] font-semibold text-[#6B6B6B] hover:underline"
                 >
                   {showAll ? 'Ver menos' : `Ver los ${fields.length} campos`}
                 </button>
@@ -131,12 +131,12 @@ export default function ConflictModal({
               type="button"
               onClick={onReload}
               disabled={saving}
-              className="flex w-full items-center gap-3 rounded-2xl border border-[#E4E4E2] px-4 py-3.5 text-left transition-colors hover:border-[#2D3436] hover:bg-[#F7F7F5] disabled:opacity-50"
+              className="flex w-full items-center gap-3 rounded-2xl border border-[#E6E6E6] px-4 py-3.5 text-left transition-colors hover:border-[#1A1A1A] hover:bg-[#F5F5F5] disabled:opacity-50"
             >
-              <RotateCcw size={18} className="shrink-0 text-[#2D3436]" />
+              <RotateCcw size={18} className="shrink-0 text-[#1A1A1A]" />
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-[#2D3436]">Recargar y empezar de cero</span>
-                <span className="mt-0.5 block text-xs text-[#85929E]">
+                <span className="block text-sm font-semibold text-[#1A1A1A]">Recargar y empezar de cero</span>
+                <span className="mt-0.5 block text-xs text-[#8A8A8A]">
                   Descarta lo que has escrito y carga la versión guardada.
                 </span>
               </span>
@@ -161,13 +161,13 @@ export default function ConflictModal({
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="w-full rounded-2xl px-4 py-2.5 text-center text-xs font-semibold text-[#85929E] transition-colors hover:bg-[#F7F7F5] hover:text-[#2D3436] disabled:opacity-50"
+              className="w-full rounded-2xl px-4 py-2.5 text-center text-xs font-semibold text-[#8A8A8A] transition-colors hover:bg-[#F5F5F5] hover:text-[#1A1A1A] disabled:opacity-50"
             >
               Cancelar y seguir editando
             </button>
 
             {saving && (
-              <p className="flex items-center justify-center gap-2 pt-1 text-xs font-medium text-[#85929E]">
+              <p className="flex items-center justify-center gap-2 pt-1 text-xs font-medium text-[#8A8A8A]">
                 <Save size={13} className="animate-pulse" />
                 Guardando…
               </p>

@@ -144,25 +144,25 @@ export function buildCurveSvg(program: FiringProgram, result: FiringCurveResult)
   // Cuadrícula horizontal + etiquetas.
   yTicks.forEach((t) => {
     parts.push(
-      `<line x1="${PAD.left}" x2="${VIEW_W - PAD.right}" y1="${f2(dy(t))}" y2="${f2(dy(t))}" stroke="#E4E4E2" stroke-width="1" />`,
+      `<line x1="${PAD.left}" x2="${VIEW_W - PAD.right}" y1="${f2(dy(t))}" y2="${f2(dy(t))}" stroke="#E6E6E6" stroke-width="1" />`,
     );
     parts.push(
-      `<text x="${PAD.left - 8}" y="${f2(dy(t) + 4)}" text-anchor="end" font-size="11" fill="#85929E">${Math.round(t)}</text>`,
+      `<text x="${PAD.left - 8}" y="${f2(dy(t) + 4)}" text-anchor="end" font-size="11" fill="#8A8A8A">${Math.round(t)}</text>`,
     );
   });
   // Cuadrícula vertical + etiquetas.
   xTicks.forEach((t) => {
     parts.push(
-      `<line x1="${f2(dx(t))}" x2="${f2(dx(t))}" y1="${PAD.top}" y2="${VIEW_H - PAD.bottom}" stroke="#E4E4E2" stroke-width="1" />`,
+      `<line x1="${f2(dx(t))}" x2="${f2(dx(t))}" y1="${PAD.top}" y2="${VIEW_H - PAD.bottom}" stroke="#E6E6E6" stroke-width="1" />`,
     );
     parts.push(
-      `<text x="${f2(dx(t))}" y="${VIEW_H - PAD.bottom + 16}" text-anchor="middle" font-size="11" fill="#85929E">${Math.round(t)}</text>`,
+      `<text x="${f2(dx(t))}" y="${VIEW_H - PAD.bottom + 16}" text-anchor="middle" font-size="11" fill="#8A8A8A">${Math.round(t)}</text>`,
     );
   });
   // Línea de cono Orton.
   if (coneTemp !== null && coneTemp >= range.tempMin && coneTemp <= range.tempMax) {
     parts.push(
-      `<line x1="${PAD.left}" x2="${VIEW_W - PAD.right}" y1="${f2(dy(coneTemp))}" y2="${f2(dy(coneTemp))}" stroke="#8a168a" stroke-width="1.5" stroke-dasharray="6 4" />`,
+      `<line x1="${PAD.left}" x2="${VIEW_W - PAD.right}" y1="${f2(dy(coneTemp))}" y2="${f2(dy(coneTemp))}" stroke="#EE3B2B" stroke-width="1.5" stroke-dasharray="6 4" />`,
     );
   }
   // Mesetas.
@@ -174,7 +174,7 @@ export function buildCurveSvg(program: FiringProgram, result: FiringCurveResult)
   // Curva principal.
   if (dParts.length > 0) {
     parts.push(
-      `<path d="${dParts.join(' ')}" fill="none" stroke="#2D3436" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />`,
+      `<path d="${dParts.join(' ')}" fill="none" stroke="#1A1A1A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />`,
     );
   }
   // Marcador de inicio.
@@ -188,16 +188,16 @@ export function buildCurveSvg(program: FiringProgram, result: FiringCurveResult)
   markers.forEach((m) => {
     if (!Number.isFinite(m.x) || !Number.isFinite(m.y)) return;
     parts.push(
-      `<circle cx="${f2(m.x)}" cy="${f2(m.y)}" r="3.5" fill="${m.hold ? '#e67e22' : '#8a168a'}" stroke="#ffffff" stroke-width="1" />`,
+      `<circle cx="${f2(m.x)}" cy="${f2(m.y)}" r="3.5" fill="${m.hold ? '#e67e22' : '#EE3B2B'}" stroke="#ffffff" stroke-width="1" />`,
     );
   });
   // Etiquetas de ejes.
   parts.push(
-    `<text x="${f2((PAD.left + VIEW_W - PAD.right) / 2)}" y="${VIEW_H - 4}" text-anchor="middle" font-size="12" font-weight="600" fill="#636E72">Tiempo (h)</text>`,
+    `<text x="${f2((PAD.left + VIEW_W - PAD.right) / 2)}" y="${VIEW_H - 4}" text-anchor="middle" font-size="12" font-weight="600" fill="#6B6B6B">Tiempo (h)</text>`,
   );
   const yMid = (PAD.top + VIEW_H - PAD.bottom) / 2;
   parts.push(
-    `<text x="14" y="${f2(yMid)}" text-anchor="middle" font-size="12" font-weight="600" fill="#636E72" transform="rotate(-90 14 ${f2(yMid)})">°C</text>`,
+    `<text x="14" y="${f2(yMid)}" text-anchor="middle" font-size="12" font-weight="600" fill="#6B6B6B" transform="rotate(-90 14 ${f2(yMid)})">°C</text>`,
   );
   parts.push('</svg>');
   return parts.join('\n');
