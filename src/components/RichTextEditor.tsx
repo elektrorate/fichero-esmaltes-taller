@@ -51,8 +51,8 @@ export default function RichTextEditor({ value, onChange, placeholder, minRows =
   ];
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] focus-within:border-[#2D3436]">
-      <div className="flex flex-wrap items-center gap-1 border-b border-[#E4E4E2] bg-white/60 px-2 py-1.5">
+    <div className="overflow-hidden rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] focus-within:border-[#1A1A1A]">
+      <div className="flex flex-wrap items-center gap-1 border-b border-[#E6E6E6] bg-white/60 px-2 py-1.5">
         {toolbar.map(({ icon: Icon, title, action }) => (
           <button
             key={title}
@@ -62,7 +62,7 @@ export default function RichTextEditor({ value, onChange, placeholder, minRows =
               e.preventDefault();
               action();
             }}
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#636E72] hover:bg-[#F4F4F2] hover:text-[#2D3436]"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#6B6B6B] hover:bg-[#F2F2F2] hover:text-[#1A1A1A]"
           >
             <Icon size={14} />
           </button>
@@ -72,8 +72,8 @@ export default function RichTextEditor({ value, onChange, placeholder, minRows =
             type="button"
             onClick={() => setIsPreview(false)}
             className={cn(
-              "flex h-7 items-center gap-1.5 rounded-lg px-2 text-[10px] font-bold uppercase tracking-widest transition-all",
-              !isPreview ? "bg-[#2D3436] text-white" : "text-[#636E72] hover:bg-[#F4F4F2]"
+              "flex h-7 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition-all",
+              !isPreview ? "bg-[#1A1A1A] text-white" : "text-[#6B6B6B] hover:bg-[#F2F2F2]"
             )}
           >
             <PencilLine size={12} />
@@ -83,8 +83,8 @@ export default function RichTextEditor({ value, onChange, placeholder, minRows =
             type="button"
             onClick={() => setIsPreview(true)}
             className={cn(
-              "flex h-7 items-center gap-1.5 rounded-lg px-2 text-[10px] font-bold uppercase tracking-widest transition-all",
-              isPreview ? "bg-[#2D3436] text-white" : "text-[#636E72] hover:bg-[#F4F4F2]"
+              "flex h-7 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition-all",
+              isPreview ? "bg-[#1A1A1A] text-white" : "text-[#6B6B6B] hover:bg-[#F2F2F2]"
             )}
           >
             <Eye size={12} />
@@ -94,7 +94,7 @@ export default function RichTextEditor({ value, onChange, placeholder, minRows =
       </div>
       {isPreview ? (
         <div className="rich-text max-h-80 min-h-24 overflow-y-auto bg-white px-4 py-3 text-sm">
-          {value ? <RichText>{value}</RichText> : <span className="text-[#B2BEC3]">Sin contenido.</span>}
+          {value ? <RichText>{value}</RichText> : <span className="text-[#A3A3A3]">Sin contenido.</span>}
         </div>
       ) : (
         <textarea

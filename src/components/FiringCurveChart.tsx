@@ -144,7 +144,7 @@ export default function FiringCurveChart({ program, result }: Props) {
 
   if (!ok || !range || segments.length === 0) {
     return (
-      <div className="flex h-64 items-center justify-center rounded-2xl border border-dashed border-[#E4E4E2] bg-white/60 text-sm text-[#B2BEC3]">
+      <div className="flex h-64 items-center justify-center rounded-2xl border border-dashed border-[#E6E6E6] bg-white/60 text-sm text-[#A3A3A3]">
         No hay un programa válido para dibujar.
       </div>
     );
@@ -207,10 +207,10 @@ export default function FiringCurveChart({ program, result }: Props) {
               x2={VIEW_W - PAD.right}
               y1={tempToY(t)}
               y2={tempToY(t)}
-              stroke="#E4E4E2"
+              stroke="#E6E6E6"
               strokeWidth={1}
             />
-            <text x={PAD.left - 8} y={tempToY(t) + 4} textAnchor="end" fontSize={11} fill="#85929E">
+            <text x={PAD.left - 8} y={tempToY(t) + 4} textAnchor="end" fontSize={11} fill="#8A8A8A">
               {Math.round(t)}
             </text>
           </g>
@@ -223,10 +223,10 @@ export default function FiringCurveChart({ program, result }: Props) {
               x2={timeToX(t)}
               y1={PAD.top}
               y2={VIEW_H - PAD.bottom}
-              stroke="#E4E4E2"
+              stroke="#E6E6E6"
               strokeWidth={1}
             />
-            <text x={timeToX(t)} y={VIEW_H - PAD.bottom + 16} textAnchor="middle" fontSize={11} fill="#85929E">
+            <text x={timeToX(t)} y={VIEW_H - PAD.bottom + 16} textAnchor="middle" fontSize={11} fill="#8A8A8A">
               {Math.round(t)}
             </text>
           </g>
@@ -239,7 +239,7 @@ export default function FiringCurveChart({ program, result }: Props) {
             x2={VIEW_W - PAD.right}
             y1={tempToY(coneTemp)}
             y2={tempToY(coneTemp)}
-            stroke="#8a168a"
+            stroke="#EE3B2B"
             strokeWidth={1.5}
             strokeDasharray="6 4"
           />
@@ -263,7 +263,7 @@ export default function FiringCurveChart({ program, result }: Props) {
         <path
           d={points.path}
           fill="none"
-          stroke="#2D3436"
+          stroke="#1A1A1A"
           strokeWidth={2.5}
           strokeLinejoin="round"
           strokeLinecap="round"
@@ -283,7 +283,7 @@ export default function FiringCurveChart({ program, result }: Props) {
               cx={m.x}
               cy={m.y}
               r={3.5}
-              fill={m.isHold ? '#e67e22' : '#8a168a'}
+              fill={m.isHold ? '#e67e22' : '#EE3B2B'}
               stroke="#fff"
               strokeWidth={1}
             />
@@ -291,18 +291,18 @@ export default function FiringCurveChart({ program, result }: Props) {
         )}
 
         {/* etiquetas de ejes */}
-        <text x={(PAD.left + VIEW_W - PAD.right) / 2} y={VIEW_H - 4} textAnchor="middle" fontSize={12} fontWeight={600} fill="#636E72">
+        <text x={(PAD.left + VIEW_W - PAD.right) / 2} y={VIEW_H - 4} textAnchor="middle" fontSize={12} fontWeight={600} fill="#6B6B6B">
           Tiempo (h)
         </text>
-        <text x={14} y={(PAD.top + VIEW_H - PAD.bottom) / 2} textAnchor="middle" fontSize={12} fontWeight={600} fill="#636E72" transform={`rotate(-90 14 ${(PAD.top + VIEW_H - PAD.bottom) / 2})`}>
+        <text x={14} y={(PAD.top + VIEW_H - PAD.bottom) / 2} textAnchor="middle" fontSize={12} fontWeight={600} fill="#6B6B6B" transform={`rotate(-90 14 ${(PAD.top + VIEW_H - PAD.bottom) / 2})`}>
           °C
         </text>
 
         {/* tooltip */}
         {hover && (
           <g transform={`translate(${timeToX(hover.timeMin / 60)} ${tempToY(hover.temp)})`}>
-            <circle r={5} fill="#2D3436" />
-            <rect x={-70} y={-52} width={150} height={42} rx={8} fill="#2D3436" />
+            <circle r={5} fill="#1A1A1A" />
+            <rect x={-70} y={-52} width={150} height={42} rx={8} fill="#1A1A1A" />
             <text x={5} y={-36} fill="#fff" fontSize={11} fontWeight={600}>
               {hoverSeg ? `Seg. ${hoverSeg.index + 1} · ${hoverSeg.type === 'hold' ? 'Meseta' : 'Rampa'}` : 'Inicio'}
             </text>
@@ -314,17 +314,17 @@ export default function FiringCurveChart({ program, result }: Props) {
       </svg>
 
       {/* leyenda */}
-      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#636E72]">
-        <span className="flex items-center gap-1.5"><span className="h-1 w-5 rounded bg-[#2D3436]" /> Programa</span>
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#6B6B6B]">
+        <span className="flex items-center gap-1.5"><span className="h-1 w-5 rounded bg-[#1A1A1A]" /> Programa</span>
         <span className="flex items-center gap-1.5"><span className="h-2 w-5 rounded bg-[#e67e22]" /> Meseta</span>
         {coneTemp !== null && (
-          <span className="flex items-center gap-1.5"><span className="h-0 w-5 border-t-2 border-dashed border-[#8a168a]" /> Cono {program.cone} ≈ {coneTemp} °C</span>
+          <span className="flex items-center gap-1.5"><span className="h-0 w-5 border-t-2 border-dashed border-[#EE3B2B]" /> Cono {program.cone} ≈ {coneTemp} °C</span>
         )}
         <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-[#fde68a] opacity-60" /> Inversión cuarzo</span>
       </div>
 
       {metrics.segmentCount === 0 && (
-        <p className="mt-2 text-xs text-[#B2BEC3]">Programa sin segmentos calculables.</p>
+        <p className="mt-2 text-xs text-[#A3A3A3]">Programa sin segmentos calculables.</p>
       )}
     </div>
   );

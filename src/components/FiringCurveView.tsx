@@ -357,7 +357,7 @@ try {
 
   if (loadingItems) {
     return (
-      <div className="flex h-64 items-center justify-center text-[#85929E]">
+      <div className="flex h-64 items-center justify-center text-[#8A8A8A]">
         <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Cargando presets...
       </div>
     );
@@ -366,61 +366,46 @@ try {
   return (
     <div className="space-y-5">
       {/* Encabezado */}
-      <section className="rounded-[20px] border border-white/70 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className="rounded-2xl bg-[#F4F4F2] p-3 text-[#8a168a]">
-              <Flame size={22} />
-            </div>
-            <div>
-              <h2 className="text-lg font-semibold tracking-tight text-[#1F2933]">
-                Curva de Cocción
-              </h2>
-              <p className="mt-0.5 text-sm text-[#66707A]">
-                Editor y planificador determinista de programas de cocción cerámica. No es una
-                simulación física del horno ni una garantía de seguridad.
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {dirty && (
-              <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">
-                Cambios sin guardar
-              </span>
-            )}
-            <button
-              onClick={() => setPhasesOpen(true)}
-              className="flex items-center gap-1.5 rounded-xl border border-[#E4E4E2] px-3 py-2 text-sm font-medium text-[#2D3436] hover:bg-[#F7F7F5]"
-            >
-              <BookOpen size={16} /> Fases de cocción
-            </button>
-          </div>
-        </div>
-
-        {/* Selector de tipo */}
-        <div className="mt-4 flex gap-2">
+      <section className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex gap-1 rounded-full bg-[#EAEAEA] p-1" role="tablist" aria-label="Tipo de cocción">
           {(['bisque', 'glaze'] as FiringProgramType[]).map((t) => (
             <button
               key={t}
+              role="tab"
+              aria-selected={mode === t}
               onClick={() => setMode(t)}
               className={cn(
-                'rounded-xl px-4 py-2.5 text-sm font-medium transition-all',
-                mode === t
-                  ? 'bg-[#2D3436] text-white'
-                  : 'border border-[#E4E4E2] text-[#636E72] hover:bg-[#F7F7F5]',
+                'h-9 rounded-full px-5 text-[13px] transition-colors',
+                mode === t ? 'bg-[#FDFDFD] font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.1)]' : 'text-[#6B6B6B] hover:text-[#1A1A1A]',
               )}
             >
               {TYPE_LABELS[t]}
             </button>
           ))}
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {dirty && (
+            <span className="rounded-full bg-[#FBF1D3] px-3 py-1 text-xs font-semibold text-[#7A5A00]">
+              Sin guardar
+            </span>
+          )}
+          <button
+            onClick={() => setPhasesOpen(true)}
+            className="flex h-11 items-center gap-2 rounded-full border border-[#E6E6E6] bg-[#FDFDFD] px-4 text-[13px] font-medium hover:bg-[#F2F2F2]"
+          >
+            <BookOpen size={17} strokeWidth={1.7} /> Fases de cocción
+          </button>
+        </div>
+        <p className="w-full px-1 text-xs leading-4 text-[#737373]">
+          Planificador determinista de programas de cocción. No es una simulación física del horno ni una garantía de seguridad.
+        </p>
       </section>
 
       {message && (
         <div
           className={cn(
             'rounded-xl p-4 text-sm font-medium',
-            message.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700',
+            message.type === 'success' ? 'bg-[#E3F4EA] text-[#246B46]' : 'bg-[#FCE6E4] text-[#C5221A]',
           )}
         >
           {message.text}
@@ -428,18 +413,18 @@ try {
       )}
 
       {/* Selector de presets */}
-      <section className="rounded-[20px] border border-white/70 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
+      <section className="rounded-2xl border border-[#E6E6E6] bg-[#FDFDFD] p-4 shadow-[0_4px_12px_rgba(0,0,0,0.035)] lg:p-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold tracking-tight text-[#1F2933]">Selector de programas y presets</h3>
+          <h3 className="text-sm font-semibold tracking-tight text-[#1A1A1A]">Selector de programas y presets</h3>
           {draft.kind === 'system' ? (
-            <span className="rounded-full bg-[#F4F4F2] px-3 py-1 text-xs text-[#85929E]">Preset del sistema</span>
+            <span className="rounded-full bg-[#F2F2F2] px-3 py-1 text-xs text-[#8A8A8A]">Preset del sistema</span>
           ) : (
-            <span className="rounded-full bg-[#8a168a]/10 px-3 py-1 text-xs font-medium text-[#8a168a]">Preset personalizado</span>
+            <span className="rounded-full bg-[#EE3B2B]/10 px-3 py-1 text-xs font-medium text-[#6B6B6B]">Preset personalizado</span>
           )}
         </div>
         <div className="grid gap-3 md:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">
+            <label className="mb-1.5 block text-xs font-medium text-[#6B6B6B]">
               Presets del sistema ({TYPE_LABELS[mode]})
             </label>
             <select
@@ -449,7 +434,7 @@ try {
                 const sys = getSystemPreset(id);
                 if (sys) loadPreset(sys);
               }}
-              className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2.5 text-sm outline-none focus:border-[#2D3436] focus:bg-white"
+              className="w-full rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 py-2.5 text-sm outline-none focus:border-[#1A1A1A] focus:bg-white"
             >
               {systemItems.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -459,11 +444,11 @@ try {
             </select>
           </div>
           <div>
-            <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">
+            <label className="mb-1.5 block text-xs font-medium text-[#6B6B6B]">
               Mis presets
             </label>
             {customItems.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[#E4E4E2] px-3 py-2.5 text-center text-xs text-[#B2BEC3]">
+              <div className="rounded-xl border border-dashed border-[#E6E6E6] px-3 py-2.5 text-center text-xs text-[#A3A3A3]">
                 Aún no tienes presets personalizados.
               </div>
             ) : (
@@ -474,7 +459,7 @@ try {
                   const item = customItems.find((c) => c.id === id);
                   if (item) loadUserItem(item);
                 }}
-                className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2.5 text-sm text-[#636E72] outline-none focus:border-[#2D3436] focus:bg-white"
+                className="w-full rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 py-2.5 text-sm text-[#6B6B6B] outline-none focus:border-[#1A1A1A] focus:bg-white"
               >
                 <option value="" disabled>
                   {customItems.length} presets guardados...
@@ -499,8 +484,8 @@ try {
                   className={cn(
                     'group flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs',
                     selectedId === c.id
-                      ? 'border-[#8a168a] bg-[#8a168a]/10 text-[#8a168a]'
-                      : 'border-[#E4E4E2] text-[#636E72]',
+                      ? 'border-[#EE3B2B] bg-[#EE3B2B]/10 text-[#6B6B6B]'
+                      : 'border-[#E6E6E6] text-[#6B6B6B]',
                   )}
                 >
                   <button onClick={() => loadUserItem(c)} className="font-medium hover:underline">
@@ -523,34 +508,34 @@ try {
       </section>
 
       {/* Datos generales */}
-      <section className="rounded-[20px] border border-white/70 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
-        <h3 className="mb-3 text-sm font-semibold tracking-tight text-[#1F2933]">Datos del programa</h3>
+      <section className="rounded-2xl border border-[#E6E6E6] bg-[#FDFDFD] p-4 shadow-[0_4px_12px_rgba(0,0,0,0.035)] lg:p-6">
+        <h3 className="mb-3 text-sm font-semibold tracking-tight text-[#1A1A1A]">Datos del programa</h3>
         <div className="grid gap-3 md:grid-cols-3">
           <div className="md:col-span-2">
-            <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">Nombre</label>
+            <label className="mb-1.5 block text-xs font-medium text-[#6B6B6B]">Nombre</label>
             <input
               value={draft.name}
               onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-              className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2.5 text-sm outline-none focus:border-[#2D3436] focus:bg-white"
+              className="w-full rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 py-2.5 text-sm outline-none focus:border-[#1A1A1A] focus:bg-white"
               placeholder="Nombre del programa"
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">Temp. inicial (°C)</label>
+            <label className="mb-1.5 block text-xs font-medium text-[#6B6B6B]">Temp. inicial (°C)</label>
             <input
               type="number"
               value={draft.initialTemp}
               onChange={(e) => setDraft({ ...draft, initialTemp: Number(e.target.value) })}
-              className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2.5 text-sm outline-none focus:border-[#2D3436] focus:bg-white"
+              className="w-full rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 py-2.5 text-sm outline-none focus:border-[#1A1A1A] focus:bg-white"
             />
           </div>
           <div className="md:col-span-3">
-            <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">Descripción</label>
+            <label className="mb-1.5 block text-xs font-medium text-[#6B6B6B]">Descripción</label>
             <textarea
               value={draft.description || ''}
               onChange={(e) => setDraft({ ...draft, description: e.target.value })}
               rows={2}
-              className="w-full resize-none rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2.5 text-sm outline-none focus:border-[#2D3436] focus:bg-white"
+              className="w-full resize-none rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 py-2.5 text-sm outline-none focus:border-[#1A1A1A] focus:bg-white"
               placeholder="Notas orientativas, pasta, espesor..."
             />
           </div>
@@ -559,14 +544,14 @@ try {
 
       {/* Tabla de segmentos + Gráfica */}
       <div className="grid gap-5 [&>*]:min-w-0 xl:grid-cols-2">
-        <section className="rounded-[20px] border border-white/70 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
+        <section className="rounded-2xl border border-[#E6E6E6] bg-[#FDFDFD] p-4 shadow-[0_4px_12px_rgba(0,0,0,0.035)] lg:p-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold tracking-tight text-[#1F2933]">Segmentos</h3>
+            <h3 className="text-sm font-semibold tracking-tight text-[#1A1A1A]">Segmentos</h3>
             <div className="flex items-center gap-2">
-              <button onClick={() => addSegment('ramp')} className="flex min-h-9 items-center gap-1 rounded-xl border border-[#E4E4E2] px-3 py-1.5 text-xs font-medium hover:bg-[#F7F7F5]">
+              <button onClick={() => addSegment('ramp')} className="flex min-h-9 items-center gap-1 rounded-xl border border-[#E6E6E6] px-3 py-1.5 text-xs font-medium hover:bg-[#F5F5F5]">
                 <Plus size={14} /> Rampa
               </button>
-              <button onClick={() => addSegment('hold')} className="flex min-h-9 items-center gap-1 rounded-xl border border-[#E4E4E2] px-3 py-1.5 text-xs font-medium hover:bg-[#F7F7F5]">
+              <button onClick={() => addSegment('hold')} className="flex min-h-9 items-center gap-1 rounded-xl border border-[#E6E6E6] px-3 py-1.5 text-xs font-medium hover:bg-[#F5F5F5]">
                 <Plus size={14} /> Meseta
               </button>
             </div>
@@ -575,7 +560,7 @@ try {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
               <thead>
-                <tr className="border-b border-[#F0F0EE] text-left text-[10px] uppercase tracking-widest text-[#85929E]">
+                <tr className="border-b border-[#EFEFEF] text-left text-xs text-[#737373]">
                   <th className="py-2 pr-2">#</th>
                   <th className="py-2 pr-2">Tipo</th>
                   <th className="py-2 pr-2 text-right">Inicio</th>
@@ -587,19 +572,19 @@ try {
                 </tr>
               </thead>
               <tbody>
-                <tr className="border-b border-[#F6F6F4]">
-                  <td className="py-1.5 pr-2 text-[#B2BEC3]">—</td>
-                  <td className="py-1.5 pr-2 text-xs text-[#636E72]">Inicio</td>
-                  <td className="py-1.5 pr-2 text-right text-[#636E72]">{Math.round(draft.initialTemp)}</td>
-                  <td className="py-1.5 pr-2 text-right text-[#B2BEC3]">—</td>
-                  <td className="py-1.5 pr-2 text-right text-[#B2BEC3]">—</td>
-                  <td className="py-1.5 pr-2 text-right text-[#B2BEC3]">—</td>
-                  <td className="py-1.5 pr-2 text-right text-[#B2BEC3]">0 min</td>
+                <tr className="border-b border-[#F5F5F5]">
+                  <td className="py-1.5 pr-2 text-[#A3A3A3]">—</td>
+                  <td className="py-1.5 pr-2 text-xs text-[#6B6B6B]">Inicio</td>
+                  <td className="py-1.5 pr-2 text-right text-[#6B6B6B]">{Math.round(draft.initialTemp)}</td>
+                  <td className="py-1.5 pr-2 text-right text-[#A3A3A3]">—</td>
+                  <td className="py-1.5 pr-2 text-right text-[#A3A3A3]">—</td>
+                  <td className="py-1.5 pr-2 text-right text-[#A3A3A3]">—</td>
+                  <td className="py-1.5 pr-2 text-right text-[#A3A3A3]">0 min</td>
                   <td className="py-1.5" />
                 </tr>
                 {draft.segments.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-4 text-center text-xs text-[#B2BEC3]">
+                    <td colSpan={8} className="py-4 text-center text-xs text-[#A3A3A3]">
                       Sin segmentos. Añade una rampa o meseta.
                     </td>
                   </tr>
@@ -608,8 +593,8 @@ try {
                     const comp = segmentRows.find((c) => c.segmentId === s.id);
                     const startTemp = comp ? comp.startTemp : segmentStartTemp(draft, i);
                     return (
-                      <tr key={s.id} className="border-b border-[#F6F6F4]">
-                        <td className="py-1.5 pr-2 font-mono text-[#B2BEC3]">{i + 1}</td>
+                      <tr key={s.id} className="border-b border-[#F5F5F5]">
+                        <td className="py-1.5 pr-2 tabular-nums text-[#A3A3A3]">{i + 1}</td>
                         <td className="py-1.5 pr-2">
                           <select
                             value={s.type}
@@ -622,23 +607,23 @@ try {
                                 updateSegment(s.id, { type: 'ramp', targetTemp: roundedUp(t + 50), rate: 100 });
                               }
                             }}
-                            className="min-h-9 rounded-lg border border-[#E4E4E2] bg-[#F7F7F5] px-2 py-1 text-xs outline-none focus:border-[#2D3436]"
+                            className="min-h-9 rounded-lg border border-[#E6E6E6] bg-[#F5F5F5] px-2 py-1 text-xs outline-none focus:border-[#1A1A1A]"
                           >
                             <option value="ramp">Rampa</option>
                             <option value="hold">Meseta</option>
                           </select>
                         </td>
-                        <td className="py-1.5 pr-2 text-right font-mono text-[#636E72]">{Math.round(startTemp)}</td>
+                        <td className="py-1.5 pr-2 text-right tabular-nums text-[#6B6B6B]">{Math.round(startTemp)}</td>
                         <td className="py-1.5 pr-2 text-right">
                           {s.type === 'ramp' ? (
                             <input
                               type="number"
                               value={s.targetTemp ?? ''}
                               onChange={(e) => updateSegment(s.id, { targetTemp: Number(e.target.value) })}
-                              className="w-20 rounded-lg border border-[#E4E4E2] bg-[#F7F7F5] px-2 py-1 text-right font-mono text-xs outline-none focus:border-[#2D3436]"
+                              className="w-20 rounded-lg border border-[#E6E6E6] bg-[#F5F5F5] px-2 py-1 text-right tabular-nums text-xs outline-none focus:border-[#1A1A1A]"
                             />
                           ) : (
-                            <span className="text-[#B2BEC3]">—</span>
+                            <span className="text-[#A3A3A3]">—</span>
                           )}
                         </td>
                         <td className="py-1.5 pr-2 text-right">
@@ -647,10 +632,10 @@ try {
                               type="number"
                               value={s.rate ?? ''}
                               onChange={(e) => updateSegment(s.id, { rate: Number(e.target.value) })}
-                              className="w-20 rounded-lg border border-[#E4E4E2] bg-[#F7F7F5] px-2 py-1 text-right font-mono text-xs outline-none focus:border-[#2D3436]"
+                              className="w-20 rounded-lg border border-[#E6E6E6] bg-[#F5F5F5] px-2 py-1 text-right tabular-nums text-xs outline-none focus:border-[#1A1A1A]"
                             />
                           ) : (
-                            <span className="text-[#B2BEC3]">—</span>
+                            <span className="text-[#A3A3A3]">—</span>
                           )}
                         </td>
                         <td className="py-1.5 pr-2 text-right">
@@ -659,27 +644,27 @@ try {
                               type="number"
                               value={s.durationMinutes ?? ''}
                               onChange={(e) => updateSegment(s.id, { durationMinutes: Number(e.target.value) })}
-                              className="w-16 rounded-lg border border-[#E4E4E2] bg-[#F7F7F5] px-2 py-1 text-right font-mono text-xs outline-none focus:border-[#2D3436]"
+                              className="w-16 rounded-lg border border-[#E6E6E6] bg-[#F5F5F5] px-2 py-1 text-right tabular-nums text-xs outline-none focus:border-[#1A1A1A]"
                             />
                           ) : (
-                            <span className="text-[#636E72]">{comp ? formatDuration(comp.durationMin) : '—'}</span>
+                            <span className="text-[#6B6B6B]">{comp ? formatDuration(comp.durationMin) : '—'}</span>
                           )}
                         </td>
-                        <td className="py-1.5 pr-2 text-right font-mono text-[#636E72]">
+                        <td className="py-1.5 pr-2 text-right tabular-nums text-[#6B6B6B]">
                           {comp ? formatDuration(comp.endTimeMin) : '—'}
                         </td>
                         <td className="py-1.5 text-right">
                           <div className="flex items-center justify-end gap-0.5">
-                            <button onClick={() => duplicateSegment(s.id)} title="Duplicar" className="rounded p-2 text-[#B2BEC3] lg:p-1 hover:text-[#2D3436]">
+                            <button onClick={() => duplicateSegment(s.id)} title="Duplicar" className="rounded p-2 text-[#A3A3A3] lg:p-1 hover:text-[#1A1A1A]">
                               <Copy size={13} />
                             </button>
-                            <button onClick={() => moveSegment(s.id, -1)} title="Subir" className="rounded p-2 text-[#B2BEC3] lg:p-1 hover:text-[#2D3436]">
+                            <button onClick={() => moveSegment(s.id, -1)} title="Subir" className="rounded p-2 text-[#A3A3A3] lg:p-1 hover:text-[#1A1A1A]">
                               <ChevronUp size={14} />
                             </button>
-                            <button onClick={() => moveSegment(s.id, 1)} title="Bajar" className="rounded p-2 text-[#B2BEC3] lg:p-1 hover:text-[#2D3436]">
+                            <button onClick={() => moveSegment(s.id, 1)} title="Bajar" className="rounded p-2 text-[#A3A3A3] lg:p-1 hover:text-[#1A1A1A]">
                               <ChevronDown size={14} />
                             </button>
-                            <button onClick={() => removeSegment(s.id)} title="Eliminar" className="rounded p-2 text-[#B2BEC3] lg:p-1 hover:text-red-500">
+                            <button onClick={() => removeSegment(s.id)} title="Eliminar" className="rounded p-2 text-[#A3A3A3] lg:p-1 hover:text-red-500">
                               <Trash2 size={13} />
                             </button>
                           </div>
@@ -699,7 +684,7 @@ try {
                   key={v.id}
                   className={cn(
                     'flex items-start gap-2 rounded-xl px-3 py-2 text-xs',
-                    v.severity === 'critical' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700',
+                    v.severity === 'critical' ? 'bg-[#FCE6E4] text-[#C5221A]' : 'bg-[#FBF1D3] text-[#7A5A00]',
                   )}
                 >
                   <Info size={14} className="mt-0.5 shrink-0" />
@@ -710,15 +695,15 @@ try {
           )}
         </section>
 
-        <section className="rounded-[20px] border border-white/70 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
+        <section className="rounded-2xl border border-[#E6E6E6] bg-[#FDFDFD] p-4 shadow-[0_4px_12px_rgba(0,0,0,0.035)] lg:p-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold tracking-tight text-[#1F2933]">Gráfica</h3>
+            <h3 className="text-sm font-semibold tracking-tight text-[#1A1A1A]">Gráfica</h3>
             {/* Cono Orton */}
             <div className="flex items-center gap-2">
               <select
                 value={draft.cone || ''}
                 onChange={(e) => setDraft({ ...draft, cone: e.target.value || undefined })}
-                className="min-h-9 rounded-lg border border-[#E4E4E2] bg-[#F7F7F5] px-2 py-1 text-xs outline-none focus:border-[#2D3436]"
+                className="min-h-9 rounded-lg border border-[#E6E6E6] bg-[#F5F5F5] px-2 py-1 text-xs outline-none focus:border-[#1A1A1A]"
                 aria-label="Cono Orton de referencia"
               >
                 <option value="">Sin cono</option>
@@ -731,7 +716,7 @@ try {
               <select
                 value={draft.ortonRate || 150}
                 onChange={(e) => setDraft({ ...draft, ortonRate: Number(e.target.value) })}
-                className="min-h-9 rounded-lg border border-[#E4E4E2] bg-[#F7F7F5] px-2 py-1 text-xs outline-none focus:border-[#2D3436]"
+                className="min-h-9 rounded-lg border border-[#E6E6E6] bg-[#F5F5F5] px-2 py-1 text-xs outline-none focus:border-[#1A1A1A]"
                 aria-label="Velocidad de referencia Orton"
               >
                 {ORTON_RATE_OPTIONS.map((r) => (
@@ -744,7 +729,7 @@ try {
           </div>
           <FiringCurveChart program={draft} result={result} />
           {draft.cone && (
-            <p className="mt-1 text-[11px] text-[#85929E]">
+            <p className="mt-1 text-[11px] text-[#8A8A8A]">
               Los conos miden trabajo térmico; su caída depende de temperatura, tiempo, velocidad y
               condiciones de cocción. La línea discontinua es una referencia visual, no una predicción exacta de la caída.
             </p>
@@ -754,8 +739,8 @@ try {
 
       {/* Métricas + Advertencias */}
       <div className="grid gap-5 [&>*]:min-w-0 lg:grid-cols-2">
-        <section className="rounded-[20px] border border-white/70 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
-          <h3 className="mb-3 text-sm font-semibold tracking-tight text-[#1F2933]">Métricas</h3>
+        <section className="rounded-2xl border border-[#E6E6E6] bg-[#FDFDFD] p-4 shadow-[0_4px_12px_rgba(0,0,0,0.035)] lg:p-6">
+          <h3 className="mb-3 text-sm font-semibold tracking-tight text-[#1A1A1A]">Métricas</h3>
           <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
             <Metric label="Temp. inicial" value={`${Math.round(rounded(result.metrics.initialTemp))} °C`} />
             <Metric label="Temp. máxima" value={`${Math.round(rounded(result.metrics.maxTemp))} °C`} />
@@ -772,10 +757,10 @@ try {
           </div>
         </section>
 
-        <section className="rounded-[20px] border border-white/70 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
-          <h3 className="mb-3 text-sm font-semibold tracking-tight text-[#1F2933]">Advertencias técnicas</h3>
+        <section className="rounded-2xl border border-[#E6E6E6] bg-[#FDFDFD] p-4 shadow-[0_4px_12px_rgba(0,0,0,0.035)] lg:p-6">
+          <h3 className="mb-3 text-sm font-semibold tracking-tight text-[#1A1A1A]">Advertencias técnicas</h3>
           {result.warnings.length === 0 ? (
-            <p className="text-sm text-[#85929E]">No hay advertencias para este programa.</p>
+            <p className="text-sm text-[#8A8A8A]">No hay advertencias para este programa.</p>
           ) : (
             <div className="space-y-2">
               {result.warnings.map((w) => (
@@ -784,17 +769,17 @@ try {
                   className={cn(
                     'flex items-start gap-2 rounded-xl px-3 py-2 text-xs leading-relaxed',
                     w.severity === 'critical'
-                      ? 'bg-red-50 text-red-700'
+                      ? 'bg-[#FCE6E4] text-[#C5221A]'
                       : w.severity === 'warning'
-                        ? 'bg-amber-50 text-amber-700'
-                        : 'bg-blue-50 text-blue-700',
+                        ? 'bg-[#FBF1D3] text-[#7A5A00]'
+                        : 'bg-[#F9EEE2] text-[#4A3A20]',
                   )}
                 >
                   <Info size={14} className="mt-0.5 shrink-0" />
                   <span>{w.message}</span>
                 </div>
               ))}
-              <p className="pt-1 text-[11px] text-[#85929E]">
+              <p className="pt-1 text-[11px] text-[#8A8A8A]">
                 Estas advertencias son criterios orientativos, no una garantía de seguridad. El riesgo real depende
                 de los gradientes térmicos, el espesor, la composición, la geometría y la carga del horno.
               </p>
@@ -804,12 +789,12 @@ try {
       </div>
 
       {/* Acciones */}
-      <section className="rounded-[20px] border border-white/70 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
+      <section className="rounded-2xl border border-[#E6E6E6] bg-[#FDFDFD] p-4 shadow-[0_4px_12px_rgba(0,0,0,0.035)] lg:p-6">
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={handleSaveCurrent}
             disabled={busy}
-            className="flex items-center gap-1.5 rounded-xl bg-[#2D3436] px-4 py-2.5 text-sm font-medium text-white hover:bg-black disabled:opacity-50"
+            className="flex h-11 items-center gap-2 rounded-full bg-[#1A1A1A] px-5 text-[13px] font-semibold text-white hover:bg-black disabled:opacity-50"
           >
             {busy ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
             Guardar
@@ -817,14 +802,14 @@ try {
           <button
             onClick={handleSaveAsPreset}
             disabled={busy}
-            className="flex items-center gap-1.5 rounded-xl bg-[#8a168a] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#6b0f6b] disabled:opacity-50"
+            className="flex h-11 items-center gap-2 rounded-full border border-[#E6E6E6] px-4 text-[13px] font-medium hover:bg-[#F2F2F2] disabled:opacity-50 [&_svg]:text-[#EE3B2B]"
           >
             <FilePlus2 size={16} /> Guardar como preset
           </button>
           <button
             onClick={handleDuplicateCurrent}
             disabled={busy}
-            className="flex items-center gap-1.5 rounded-xl border border-[#E4E4E2] px-4 py-2.5 text-sm font-medium hover:bg-[#F7F7F5] disabled:opacity-50"
+            className="flex h-11 items-center gap-2 rounded-full border border-[#E6E6E6] px-4 text-[13px] font-medium hover:bg-[#F2F2F2] disabled:opacity-50"
           >
             <Copy size={16} /> Duplicar
           </button>
@@ -847,7 +832,7 @@ try {
         }}
         extra={
           <div className="mb-4">
-            <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">
+            <label className="mb-1.5 block text-xs font-medium text-[#6B6B6B]">
               Nombre del preset
             </label>
             <input
@@ -855,7 +840,7 @@ try {
               value={newPresetName}
               onChange={(e) => setNewPresetName(e.target.value)}
               placeholder="p.ej. Mi esmalte 1260"
-              className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-4 py-3 text-sm outline-none focus:border-[#2D3436] focus:bg-white"
+              className="w-full rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-4 py-3 text-sm outline-none focus:border-[#1A1A1A] focus:bg-white"
             />
           </div>
         }
@@ -881,9 +866,9 @@ try {
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-[#F9F9F7] p-3">
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-[#85929E]">{label}</p>
-      <p className="mt-0.5 text-sm font-semibold text-[#2D3436]">{value}</p>
+    <div className="rounded-xl bg-[#FAFAFA] p-3">
+      <p className="text-xs text-[#737373]">{label}</p>
+      <p className="mt-0.5 text-sm font-semibold text-[#1A1A1A]">{value}</p>
     </div>
   );
 }
@@ -920,27 +905,27 @@ function ConfirmDialog({ confirm, onDismiss, onConfirm, extra }: ConfirmDialogPr
   if (!confirm) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 p-4 backdrop-blur-sm">
-      <div className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[28px] bg-white p-5 shadow-xl sm:p-7">
+      <div className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-5 shadow-xl sm:p-7">
         <div className="mb-4 flex items-center justify-between">
-          <h4 className="text-lg font-semibold tracking-tight">{confirm.title}</h4>
-          <button onClick={onDismiss} className="text-[#B2BEC3] hover:text-[#2D3436]" aria-label="Cerrar">
+          <h4 className="text-base font-bold tracking-[-0.15px]">{confirm.title}</h4>
+          <button onClick={onDismiss} className="text-[#A3A3A3] hover:text-[#1A1A1A]" aria-label="Cerrar">
             <X className="h-5 w-5" />
           </button>
         </div>
-        <p className="text-sm text-[#636E72]">{confirm.message}</p>
+        <p className="text-sm text-[#6B6B6B]">{confirm.message}</p>
         {extra}
         <div className="mt-6 flex gap-3">
           <button
             onClick={onDismiss}
-            className="flex-1 rounded-xl border border-[#E4E4E2] px-4 py-2.5 text-sm font-medium hover:bg-[#F7F7F5]"
+            className="flex-1 rounded-xl border border-[#E6E6E6] px-4 py-2.5 text-sm font-medium hover:bg-[#F5F5F5]"
           >
             Cancelar
           </button>
           <button
             onClick={onConfirm}
             className={cn(
-              'flex-1 rounded-xl px-4 py-2.5 text-sm font-medium text-white',
-              confirm.danger ? 'bg-red-600 hover:bg-red-700' : 'bg-[#2D3436] hover:bg-black',
+              'flex-1 rounded-full px-4 py-2.5 text-sm font-medium text-white',
+              confirm.danger ? 'bg-[#C5221A] hover:bg-[#A81B13]' : 'bg-[#1A1A1A] hover:bg-black',
             )}
           >
             {confirm.confirmLabel}

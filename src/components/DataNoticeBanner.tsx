@@ -30,23 +30,23 @@ export default function DataNoticeBanner({ notice, onDismiss }: DataNoticeBanner
           data-testid="data-notice"
           className={notice.tone === 'success'
             ? 'flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3'
-            : 'flex items-start gap-3 rounded-2xl border border-[#E4E4E2] bg-[#F7F7F5] px-4 py-3'}
+            : 'flex items-start gap-3 rounded-2xl border border-[#E6E6E6] bg-[#F5F5F5] px-4 py-3'}
         >
           {notice.tone === 'success'
             ? <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-600" />
-            : <Info size={18} className="mt-0.5 shrink-0 text-[#636E72]" />}
+            : <Info size={18} className="mt-0.5 shrink-0 text-[#6B6B6B]" />}
           <div className="min-w-0 flex-1">
             <p className={notice.tone === 'success'
               ? 'text-sm font-semibold text-emerald-800'
-              : 'text-sm font-semibold text-[#2D3436]'}>
+              : 'text-sm font-semibold text-[#1A1A1A]'}>
               {notice.title}
             </p>
-            <p className="mt-0.5 text-xs leading-relaxed text-[#636E72]">{notice.detail}</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-[#6B6B6B]">{notice.detail}</p>
           </div>
           <button
             type="button"
             onClick={onDismiss}
-            className="shrink-0 rounded-lg p-1 text-[#B2BEC3] transition-colors hover:bg-white hover:text-[#2D3436]"
+            className="shrink-0 rounded-lg p-1 text-[#A3A3A3] transition-colors hover:bg-white hover:text-[#1A1A1A]"
             aria-label="Cerrar aviso"
           >
             <X size={16} />

@@ -25,7 +25,7 @@ export default function RecalculoModal({ open, recipe, onClose, onApply, saving 
   };
 
   const numberInputClass =
-    'w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-4 py-2.5 text-sm outline-none focus:border-[#2D3436] focus:bg-white';
+    'w-full rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-4 py-2.5 text-sm outline-none focus:border-[#1A1A1A] focus:bg-white';
 
   return (
     <AnimatePresence>
@@ -35,18 +35,18 @@ export default function RecalculoModal({ open, recipe, onClose, onApply, saving 
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="flex max-h-[88dvh] w-full max-w-2xl flex-col overflow-hidden rounded-[28px] bg-white shadow-xl"
+            className="flex max-h-[88dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-white shadow-xl"
           >
-            <div className="flex items-center justify-between border-b border-[#F4F4F2] px-6 py-4">
+            <div className="flex items-center justify-between border-b border-[#F2F2F2] px-6 py-4">
               <div>
-                <h3 className="text-lg font-semibold tracking-tight">Recálculo de la fórmula</h3>
-                <p className="mt-0.5 text-xs text-[#85929E]">
+                <h3 className="text-base font-bold tracking-[-0.15px]">Recálculo de la fórmula</h3>
+                <p className="mt-0.5 text-xs text-[#8A8A8A]">
                   Normaliza la base al 100 % y calcula los extras sobre esa base. {onApply ? 'Al tocar "Aplicar" se recalcula la fórmula.' : 'No se guarda ningún cambio.'}
                 </p>
               </div>
               <button
                 onClick={onClose}
-                className="rounded-lg p-1.5 text-[#B2BEC3] hover:bg-[#F4F4F2] hover:text-[#2D3436]"
+                className="rounded-lg p-1.5 text-[#A3A3A3] hover:bg-[#F2F2F2] hover:text-[#1A1A1A]"
                 aria-label="Cerrar"
               >
                 <X size={20} />
@@ -54,9 +54,9 @@ export default function RecalculoModal({ open, recipe, onClose, onApply, saving 
             </div>
 
             <div className="space-y-5 overflow-y-auto px-6 py-5">
-              <div className="rounded-2xl border border-[#E4E4E2] p-5">
-                <div className="flex items-center gap-2 text-sm font-semibold text-[#2D3436]">
-                  <Calculator size={16} className="text-[#8a168a]" />
+              <div className="rounded-2xl border border-[#E6E6E6] p-5">
+                <div className="flex items-center gap-2 text-sm font-semibold text-[#1A1A1A]">
+                  <Calculator size={16} className="text-[#EE3B2B]" />
                   Cantidad de base deseada
                 </div>
                 <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -70,7 +70,7 @@ export default function RecalculoModal({ open, recipe, onClose, onApply, saving 
                     className={cn(numberInputClass, 'sm:max-w-[160px]')}
                     placeholder="10"
                   />
-                  <span className="text-sm font-medium text-[#636E72]">gramos de base</span>
+                  <span className="text-sm font-medium text-[#6B6B6B]">gramos de base</span>
                   <div className="flex flex-wrap gap-2 sm:ml-auto">
                     {PRESET_AMOUNTS.map((amount) => (
                       <button
@@ -80,8 +80,8 @@ export default function RecalculoModal({ open, recipe, onClose, onApply, saving 
                         className={cn(
                           'rounded-lg border px-3 py-1.5 text-[11px] font-bold transition-all',
                           baseAmount === amount
-                            ? 'border-[#2D3436] bg-[#2D3436] text-white'
-                            : 'border-[#E4E4E2] text-[#636E72] hover:bg-[#F7F7F5] hover:text-[#2D3436]',
+                            ? 'border-[#1A1A1A] bg-[#1A1A1A] text-white'
+                            : 'border-[#E6E6E6] text-[#6B6B6B] hover:bg-[#F5F5F5] hover:text-[#1A1A1A]',
                         )}
                       >
                         {amount.toLocaleString('es-ES')} g
@@ -90,7 +90,7 @@ export default function RecalculoModal({ open, recipe, onClose, onApply, saving 
                   </div>
                 </div>
                 {Number.isFinite(baseAmount) && baseAmount > 0 && result.ok && (
-                  <p className="mt-2 text-[11px] text-[#636E72]">
+                  <p className="mt-2 text-[11px] text-[#6B6B6B]">
                     Base original: <strong>{formatAmount(result.baseSum)} g</strong> · Se normaliza al 100 %
                   </p>
                 )}
@@ -106,32 +106,32 @@ export default function RecalculoModal({ open, recipe, onClose, onApply, saving 
                 <>
                   {/* Materiales base */}
                   {result.baseRows.length > 0 && (
-                    <div className="overflow-hidden rounded-2xl border border-[#E4E4E2]">
-                      <div className="flex items-center justify-between border-b-2 border-[#8a168a]/30 px-4 py-3">
-                        <h4 className="text-xs font-bold uppercase tracking-widest text-[#8a168a]">Materiales base</h4>
-                        <span className="text-xs font-medium text-[#636E72]">100 % de la fórmula</span>
+                    <div className="overflow-hidden rounded-2xl border border-[#E6E6E6]">
+                      <div className="flex items-center justify-between border-b-2 border-[#EE3B2B]/30 px-4 py-3">
+                        <h4 className="text-sm font-semibold text-[#1A1A1A]">Materiales base</h4>
+                        <span className="text-xs font-medium text-[#6B6B6B]">100 % de la fórmula</span>
                       </div>
                       <table className="w-full text-sm">
                         <thead>
-                          <tr className="border-b border-[#F4F4F2] text-left text-[10px] font-bold uppercase tracking-widest text-[#636E72]">
+                          <tr className="border-b border-[#F2F2F2] text-left text-xs font-semibold text-[#6B6B6B]">
                             <th className="px-4 py-2">Material</th>
                             <th className="px-4 py-2 text-right">% normalizado</th>
                             <th className="px-4 py-2 text-right">Cantidad (g)</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#F4F4F2]">
+                        <tbody className="divide-y divide-[#F2F2F2]">
                           {result.baseRows.map((row, i) => (
                             <tr key={i}>
-                              <td className="px-4 py-2.5 font-medium text-[#2D3436]">{row.material}</td>
-                              <td className="px-4 py-2.5 text-right font-mono text-[#2D3436]">
+                              <td className="px-4 py-2.5 font-medium text-[#1A1A1A]">{row.material}</td>
+                              <td className="px-4 py-2.5 text-right font-mono text-[#1A1A1A]">
                                 {formatPercent(row.percent)} %
                               </td>
-                              <td className="px-4 py-2.5 text-right font-mono text-[#2D3436]">
+                              <td className="px-4 py-2.5 text-right font-mono text-[#1A1A1A]">
                                 {formatAmount(row.recalculated)} g
                               </td>
                             </tr>
                           ))}
-                          <tr className="bg-[#F7F7F5] font-semibold text-[#2D3436]">
+                          <tr className="bg-[#F5F5F5] font-semibold text-[#1A1A1A]">
                             <td className="px-4 py-2.5">Total base</td>
                             <td className="px-4 py-2.5 text-right font-mono">{formatPercent(result.baseTotalPercent)} %</td>
                             <td className="px-4 py-2.5 text-right font-mono">{formatAmount(result.baseTotalWeight)} g</td>
@@ -142,35 +142,35 @@ export default function RecalculoModal({ open, recipe, onClose, onApply, saving 
                   )}
 
                   {/* Extras */}
-                  <div className="overflow-hidden rounded-2xl border border-[#E4E4E2]">
-                    <div className="flex items-center justify-between border-b-2 border-[#8a168a]/30 bg-[#FBF7FA] px-4 py-3">
-                      <h4 className="text-xs font-bold uppercase tracking-widest text-[#8a168a]">Extras</h4>
-                      <span className="text-xs font-medium text-[#636E72]">% sobre la base</span>
+                  <div className="overflow-hidden rounded-2xl border border-[#E6E6E6]">
+                    <div className="flex items-center justify-between border-b-2 border-[#EE3B2B]/30 bg-[#F9EEE2] px-4 py-3">
+                      <h4 className="text-sm font-semibold text-[#1A1A1A]">Extras</h4>
+                      <span className="text-xs font-medium text-[#6B6B6B]">% sobre la base</span>
                     </div>
                     {result.extraRows.length === 0 ? (
-                      <p className="px-4 py-4 text-center text-xs text-[#8a168a]">Esta receta no tiene extras.</p>
+                      <p className="px-4 py-4 text-center text-xs text-[#6B6B6B]">Esta receta no tiene extras.</p>
                     ) : (
                       <table className="w-full text-sm">
                         <thead>
-                          <tr className="border-b border-[#F4F4F2] text-left text-[10px] font-bold uppercase tracking-widest text-[#636E72]">
+                          <tr className="border-b border-[#F2F2F2] text-left text-xs font-semibold text-[#6B6B6B]">
                             <th className="px-4 py-2">Material</th>
                             <th className="px-4 py-2 text-right">% sobre base</th>
                             <th className="px-4 py-2 text-right">Cantidad (g)</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#F4F4F2]">
+                        <tbody className="divide-y divide-[#F2F2F2]">
                           {result.extraRows.map((row, i) => (
                             <tr key={i}>
-                              <td className="px-4 py-2.5 font-medium text-[#2D3436]">{row.material}</td>
-                              <td className="px-4 py-2.5 text-right font-mono text-[#2D3436]">
+                              <td className="px-4 py-2.5 font-medium text-[#1A1A1A]">{row.material}</td>
+                              <td className="px-4 py-2.5 text-right font-mono text-[#1A1A1A]">
                                 {formatPercent(row.percent)} %
                               </td>
-                              <td className="px-4 py-2.5 text-right font-mono text-[#2D3436]">
+                              <td className="px-4 py-2.5 text-right font-mono text-[#1A1A1A]">
                                 {formatAmount(row.recalculated)} g
                               </td>
                             </tr>
                           ))}
-                          <tr className="bg-[#F7F7F5] font-semibold text-[#2D3436]">
+                          <tr className="bg-[#F5F5F5] font-semibold text-[#1A1A1A]">
                             <td className="px-4 py-2.5">Total extras</td>
                             <td className="px-4 py-2.5 text-right font-mono">
                               {formatPercent(result.extrasTotalPercent)} %
@@ -185,13 +185,13 @@ export default function RecalculoModal({ open, recipe, onClose, onApply, saving 
                   </div>
 
                   {/* Totales */}
-                  <div className="flex flex-col gap-3 rounded-2xl border-2 border-[#8a168a]/30 bg-[#FBF7FA] p-5 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="text-sm font-medium text-[#2D3436]">Peso total de la mezcla (base + extras)</div>
+                  <div className="flex flex-col gap-3 rounded-2xl border-2 border-[#EE3B2B]/30 bg-[#F9EEE2] p-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="text-sm font-medium text-[#1A1A1A]">Peso total de la mezcla (base + extras)</div>
                     <div className="flex items-center gap-4">
-                      <span className="font-mono text-lg font-bold text-[#8a168a]">
+                      <span className="font-mono text-lg font-bold text-[#6B6B6B]">
                         {formatPercent(result.totalPercent)} %
                       </span>
-                      <span className="font-mono text-lg font-bold text-[#2D3436]">
+                      <span className="font-mono text-lg font-bold text-[#1A1A1A]">
                         {formatAmount(result.totalWeight)} g
                       </span>
                     </div>
@@ -200,8 +200,8 @@ export default function RecalculoModal({ open, recipe, onClose, onApply, saving 
               )}
             </div>
 
-            <div className="flex items-center justify-between gap-4 border-t border-[#F4F4F2] px-6 py-4">
-              <span className="text-[11px] text-[#636E72]">
+            <div className="flex items-center justify-between gap-4 border-t border-[#F2F2F2] px-6 py-4">
+              <span className="text-[11px] text-[#6B6B6B]">
                 {onApply ? 'Aplicará los valores recalculados a la fórmula.' : 'Operación de consulta: no modifica la receta original.'}
               </span>
               <div className="flex items-center gap-2">
@@ -210,7 +210,7 @@ export default function RecalculoModal({ open, recipe, onClose, onApply, saving 
                     type="button"
                     onClick={() => result.ok && onApply(result)}
                     disabled={!result.ok || saving}
-                    className="flex items-center gap-2 rounded-xl bg-[#8a168a] px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-[#7a127a] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex items-center gap-2 rounded-xl bg-[#EE3B2B] px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-[#C5221A] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {saving ? <Spinner size={14} className="animate-spin" /> : <Check size={14} />}
                     {saving ? 'Aplicando...' : 'Aplicar'}
@@ -219,7 +219,7 @@ export default function RecalculoModal({ open, recipe, onClose, onApply, saving 
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-xl border border-[#E4E4E2] px-6 py-2.5 text-sm font-medium text-[#2D3436] hover:bg-[#F7F7F5]"
+                  className="rounded-xl border border-[#E6E6E6] px-6 py-2.5 text-sm font-medium text-[#1A1A1A] hover:bg-[#F5F5F5]"
                 >
                   Cerrar
                 </button>

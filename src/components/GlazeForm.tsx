@@ -6,7 +6,7 @@ import { Glaze, GlazeCopy, RecipeItem, GlazeStatus } from '../types';
 import { STATUS_LABELS, ATMOSPHERE_OPTIONS } from '../constants';
 import GlazeTechModules from './GlazeTechModules';
 import { motion, AnimatePresence } from 'motion/react';
-import { Save, Plus, Trash2, Info, Image as ImageIcon, AlertCircle, Loader2 as Spinner, Upload, FileInput, Copy, CheckCircle2, RefreshCcw, ChevronDown, FolderOpen } from 'lucide-react';
+import { Save, Plus, Trash2, Info, Image as ImageIcon, AlertCircle, Loader2 as Spinner, Upload, FileInput, Copy, CheckCircle2, RefreshCcw, ChevronDown, FolderOpen, ArrowLeft } from 'lucide-react';
 import { cn, parseAmountInput } from '../lib/utils';
 import RecalculoModal from './RecalculoModal';
 import ConflictModal from './ConflictModal';
@@ -66,7 +66,7 @@ const AmountInput = ({
         onCommit(parseAmountInput(draft));
         setDraft(null);
       }}
-      className="w-20 rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2.5 text-right text-sm outline-none focus:border-[#2D3436] focus:bg-white sm:w-24 sm:px-4"
+      className="w-20 rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 py-2.5 text-right text-sm outline-none focus:border-[#1A1A1A] focus:bg-white sm:w-24 sm:px-4"
       placeholder="0.0"
     />
   );
@@ -756,7 +756,7 @@ function AutocompleteInput({ value, onChange, placeholder, wrapperClassName, inp
         placeholder={placeholder}
       />
       {isOpen && value && filteredMaterials.length > 0 && (
-        <ul className="absolute z-50 mt-1 max-h-48 w-full overflow-y-auto rounded-xl border border-[#E4E4E2] bg-white p-1 shadow-lg">
+        <ul className="absolute z-50 mt-1 max-h-48 w-full overflow-y-auto rounded-xl border border-[#E6E6E6] bg-white p-1 shadow-lg">
           {filteredMaterials.map(m => (
             <li
               key={m}
@@ -764,7 +764,7 @@ function AutocompleteInput({ value, onChange, placeholder, wrapperClassName, inp
                 onChange(m);
                 setIsOpen(false);
               }}
-              className="cursor-pointer rounded-lg px-3 py-2 text-left text-sm text-[#2D3436] hover:bg-[#F7F7F5]"
+              className="cursor-pointer rounded-lg px-3 py-2 text-left text-sm text-[#1A1A1A] hover:bg-[#F5F5F5]"
             >
               <span className="font-bold">{m.substring(0, value.length)}</span>
               <span>{m.substring(value.length)}</span>
@@ -1852,10 +1852,10 @@ export default function GlazeForm({ glazeId, initialCopyIndex = null, onCancel, 
             type="submit" 
             disabled={loading || codeDuplicate}
             title={`Guarda la ficha en la sección donde ya está. Usa el desplegable para cambiarla.`}
-            className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#2D3436] px-6 py-2.5 text-sm font-medium text-white hover:bg-black disabled:opacity-50 lg:min-h-0 lg:flex-none"
+            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#1A1A1A] px-6 text-sm font-semibold text-white hover:bg-black disabled:opacity-50 lg:h-11 lg:flex-none"
           >
             {loading ? <Spinner className="h-4 w-4 animate-spin" /> : <Save size={18} />}
-            Guardar Ficha
+            Guardar ficha
           </button>
           <div className="relative">
             <button
@@ -1863,7 +1863,7 @@ export default function GlazeForm({ glazeId, initialCopyIndex = null, onCancel, 
               onClick={() => setSaveMenuOpen((prev) => !prev)}
               title="Guardar en otra sección"
               aria-label="Guardar en otra sección"
-              className="flex min-h-11 items-center gap-1 rounded-xl border border-[#E4E4E2] bg-white px-3 py-2.5 text-sm font-medium text-[#2D3436] hover:bg-[#F7F7F5] lg:min-h-0"
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-[#E6E6E6] bg-[#FDFDFD] text-[#1A1A1A] hover:bg-[#F5F5F5] lg:h-11 lg:w-11"
               aria-haspopup="menu"
               aria-expanded={saveMenuOpen}
             >
@@ -1884,7 +1884,7 @@ export default function GlazeForm({ glazeId, initialCopyIndex = null, onCancel, 
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: placement === 'up' ? -8 : 8, scale: 0.98 }}
                     className={cn(
-                      "absolute right-0 z-50 w-56 overflow-hidden rounded-2xl border border-[#E4E4E2] bg-white shadow-xl",
+                      "absolute right-0 z-50 w-56 overflow-hidden rounded-2xl border border-[#E6E6E6] bg-white shadow-xl",
                       placement === 'up' ? "bottom-full mb-2" : "top-full mt-2"
                     )}
                     role="menu"
@@ -1896,17 +1896,17 @@ export default function GlazeForm({ glazeId, initialCopyIndex = null, onCancel, 
                         disabled={saveSaving === option.value}
                         onClick={() => handleSaveTo(option.value)}
                         role="menuitem"
-                        className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-medium text-[#2D3436] transition-colors hover:bg-[#F7F7F5] disabled:opacity-50"
+                        className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-medium text-[#1A1A1A] transition-colors hover:bg-[#F5F5F5] disabled:opacity-50"
                       >
                         {saveSaving === option.value ? (
-                          <Spinner className="h-4 w-4 animate-spin text-[#8a168a]" />
+                          <Spinner className="h-4 w-4 animate-spin text-[#EE3B2B]" />
                         ) : (
-                          <option.icon size={16} className="text-[#8a168a]" />
+                          <option.icon size={16} className="text-[#6B6B6B]" />
                         )}
                         <span className="flex-1">Guardar en {option.label}</span>
                         {activeCopyIndex >= 0
                           ? activeCopy?.status === option.value
-                          : formData.status === option.value ? <CheckCircle2 size={16} className="text-[#2D3436]" /> : null}
+                          : formData.status === option.value ? <CheckCircle2 size={16} className="text-[#1A1A1A]" /> : null}
                       </button>
                     ))}
                   </motion.div>
@@ -1918,117 +1918,14 @@ export default function GlazeForm({ glazeId, initialCopyIndex = null, onCancel, 
   );
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5 pb-24 sm:space-y-8 lg:pb-0">
+    <form onSubmit={handleSubmit} className="space-y-4 pb-24 lg:space-y-6 lg:pb-0">
       {loadError && (
         <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
           {loadError}
         </div>
       )}
       <div className="space-y-4">
-        <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
-        <div>
-          <h3 className="text-2xl font-semibold tracking-tight">{glazeId ? 'Editar Esmalte' : 'Nueva Ficha Técnica'}</h3>
-          <p className="text-sm text-[#636E72]">Completa los datos técnicos del laboratorio.</p>
-        </div>
-        {glazeId && (
-          <div className="grid w-full grid-cols-4 items-center gap-1 rounded-2xl border border-[#E4E4E2] bg-white p-1.5 shadow-sm sm:flex sm:w-auto sm:flex-wrap sm:gap-2 sm:p-2">
-            {(
-              <button
-                type="button"
-                onClick={selectOriginal}
-                className={cn(
-                  "min-h-9 whitespace-nowrap rounded-xl px-2 py-2 text-[11px] font-bold uppercase tracking-wide transition-all sm:px-4 sm:text-xs",
-                  activeCopyIndex === -1 ? "bg-[#2D3436] text-white" : "text-[#636E72] hover:bg-[#F7F7F5] hover:text-[#2D3436]"
-                )}
-              >
-                Original
-              </button>
-            )}
-            {copySelectorIndexes.map((index) => {
-              const copy = storedCopies[index];
-              return (
-              <button
-                key={copy?.copyId || index}
-                type="button"
-                disabled={!copy}
-                onClick={() => selectCopy(index)}
-                className={cn(
-                  "min-h-9 whitespace-nowrap rounded-xl px-2 py-2 text-[11px] font-bold uppercase tracking-wide transition-all sm:px-4 sm:text-xs",
-                  activeCopyIndex === index ? "bg-[#8a168a] text-white" : "text-[#636E72] hover:bg-[#F7F7F5] hover:text-[#2D3436]",
-                  !copy && "cursor-not-allowed opacity-40 hover:bg-transparent hover:text-[#636E72]"
-                )}
-              >
-                Copia {index + 1}
-              </button>
-              );
-            })}
-          </div>
-        )}
-        </div>
-
-        <div className="flex flex-col gap-3 xl:flex-row xl:items-start xl:justify-between">
-          <div className="flex flex-wrap gap-3">
-          <div className="flex w-full min-w-0 flex-1 flex-col gap-2 sm:min-w-[280px] sm:max-w-[520px]">
-            <DataNoticeBanner notice={dataNotice} onDismiss={() => setDataNotice(null)} />
-<div className="flex flex-col overflow-hidden rounded-xl border border-red-200 bg-white shadow-sm sm:flex-row">
-              <input
-                type="url"
-                value={sourceUrl}
-                onChange={(event) => {
-                  setSourceUrl(event.target.value);
-                  setSourceError('');
-                }}
-                placeholder="Pega una URL de receta Glazy..."
-                className="min-w-0 flex-1 px-4 py-3 text-sm outline-none sm:py-2.5"
-              />
-              <button
-                type="button"
-                onClick={loadSourceFormula}
-                disabled={sourceLoading}
-                className="flex shrink-0 items-center justify-center gap-2 bg-red-600 px-5 py-3 text-sm font-bold uppercase tracking-wide text-white transition-all hover:bg-red-700 disabled:opacity-70 sm:py-2.5"
-              >
-                {sourceLoading ? <Spinner className="h-4 w-4 animate-spin" /> : <FileInput size={18} />}
-                Cargar 1 fórmula Glazy
-              </button>
-            </div>
-            {sourceError && (
-              <p className="text-xs font-medium text-red-600">{sourceError}</p>
-            )}
-            {bulkImportMessage && (
-              <p className="text-xs font-medium text-[#636E72]">{bulkImportMessage}</p>
-            )}
-            <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E4E4E2] bg-white px-4 py-2 text-center text-xs font-bold uppercase tracking-wide text-[#2D3436] sm:min-h-0 transition-all hover:border-[#2D3436] hover:bg-[#F7F7F5]">
-              {bulkImporting ? <Spinner className="h-4 w-4 animate-spin" /> : <Upload size={16} />}
-Subir Excel (URLs o tablas)
-              <input
-                type="file"
-                accept=".xlsx,.xls,.csv,.tsv"
-                className="hidden"
-                disabled={bulkImporting}
-                onChange={handleBulkSourceImport}
-              />
-            </label>
-            <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E4E4E2] bg-white px-4 py-2 text-center text-xs font-bold uppercase tracking-wide text-[#8a168a] sm:min-h-0 transition-all hover:border-[#8a168a] hover:bg-[#FAF5FA]">
-              {imageExtracting ? <Spinner className="h-4 w-4 animate-spin" /> : <ImageIcon size={16} />}
-              {imageExtracting ? 'Leyendo fórmula con IA...' : 'Subir imagen y leer fórmula (IA)'}
-              <input
-                ref={imageInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                disabled={imageExtracting}
-                onChange={handleRecipeExtraction}
-              />
-            </label>
-            {imageError && (
-              <p className="text-xs font-medium text-red-600">{imageError}</p>
-            )}
-            {imageMessage && (
-              <p className="text-xs font-medium text-[#636E72]">{imageMessage}</p>
-            )}
-          </div>
-          </div>
-          <div className="flex flex-wrap gap-2 sm:gap-3 lg:justify-end">
+        <div className="flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => {
@@ -2040,59 +1937,170 @@ Subir Excel (URLs o tablas)
               }
               onCancel();
             }}
-            className="min-h-10 rounded-xl border border-[#E4E4E2] px-5 py-2.5 text-sm font-medium hover:bg-white sm:px-6"
+            className="-ml-1 flex h-11 items-center gap-2 rounded-full pl-1 pr-3 text-sm font-medium hover:bg-[#EAEAEA]"
           >
+            <ArrowLeft size={20} strokeWidth={1.7} />
             Cerrar
           </button>
-          {glazeId && (
-            <button
-              type="button"
-              onClick={handleDuplicate}
-              disabled={duplicating || loading || storedCopies.length >= 3}
-              className="flex min-h-10 items-center gap-2 rounded-xl border border-[#E4E4E2] bg-white px-4 py-2.5 text-sm font-medium text-[#2D3436] transition-all hover:border-[#2D3436] hover:bg-[#F7F7F5] disabled:opacity-50 sm:px-6"
-            >
-              {duplicating ? <Spinner className="h-4 w-4 animate-spin" /> : <Copy size={18} />}
-              {storedCopies.length >= 3 ? 'Máximo 3 copias' : 'Duplicar Ficha'}
-            </button>
-          )}
-          {glazeId && (activeCopyIndex >= 0 || canDeleteGlaze) && (
-            <button 
-              type="button" 
-              onClick={handleDelete}
-              disabled={deleting}
-              className="flex min-h-10 items-center gap-2 rounded-xl border border-red-200 px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 sm:px-6"
-            >
-              {deleting ? <Spinner className="h-4 w-4 animate-spin" /> : <Trash2 size={18} />}
-              {activeCopyIndex >= 0 ? 'Eliminar Copia' : 'Eliminar'}
-            </button>
-          )}
-          {lastSaved && (
-            <span className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-700">
-              <CheckCircle2 size={18} />
-              Ficha guardada
-            </span>
-          )}
-          {flashMessage && (
-            <span className="flex items-center gap-2 rounded-xl bg-purple-50 px-4 py-2.5 text-sm font-medium text-purple-700">
-              <CheckCircle2 size={18} />
-              {flashMessage}
-            </span>
-          )}
-          <div className="hidden items-center gap-3 lg:flex">
-            {renderSaveControls('down')}
+          <div className="flex items-center gap-2">
+            {glazeId && (
+              <button
+                type="button"
+                onClick={handleDuplicate}
+                disabled={duplicating || loading || storedCopies.length >= 3}
+                title={storedCopies.length >= 3 ? 'Máximo 3 copias' : 'Duplicar ficha'}
+                className="flex h-11 items-center gap-2 rounded-full border border-[#E6E6E6] bg-[#FDFDFD] px-4 text-[13px] font-medium hover:bg-[#F2F2F2] disabled:opacity-50"
+              >
+                {duplicating ? <Spinner className="h-4 w-4 animate-spin" /> : <Copy size={17} strokeWidth={1.7} />}
+                <span>{storedCopies.length >= 3 ? 'Máx. 3 copias' : 'Duplicar'}</span>
+              </button>
+            )}
+            {glazeId && (activeCopyIndex >= 0 || canDeleteGlaze) && (
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={deleting}
+                aria-label={activeCopyIndex >= 0 ? 'Eliminar copia' : 'Eliminar ficha'}
+                title={activeCopyIndex >= 0 ? 'Eliminar copia' : 'Eliminar ficha'}
+                className="flex h-11 items-center gap-2 rounded-full border border-[#F3C9C4] bg-[#FDFDFD] px-3.5 text-[13px] font-medium text-[#C5221A] hover:bg-[#FCE6E4] disabled:opacity-50"
+              >
+                {deleting ? <Spinner className="h-4 w-4 animate-spin" /> : <Trash2 size={17} strokeWidth={1.7} />}
+                <span className="max-sm:sr-only">{activeCopyIndex >= 0 ? 'Eliminar copia' : 'Eliminar'}</span>
+              </button>
+            )}
+            <div className="hidden items-center gap-3 lg:flex">
+              {renderSaveControls('down')}
+            </div>
           </div>
         </div>
+
+        <div className="px-1 lg:px-0">
+          <h1 className="text-[28px] font-bold leading-[34px] tracking-[-0.6px]">{glazeId ? 'Editar esmalte' : 'Nueva ficha'}</h1>
+          <p className="mt-1 text-sm text-[#6B6B6B]">Completa los datos técnicos del laboratorio.</p>
         </div>
+
+        {glazeId && (
+          <div className="-mx-3 overflow-x-auto px-3 [scrollbar-width:none] lg:mx-0 lg:px-0" role="tablist" aria-label="Versiones de la ficha">
+            <div className="inline-flex gap-1 rounded-full bg-[#EAEAEA] p-1">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeCopyIndex === -1}
+                onClick={selectOriginal}
+                className={cn("h-9 whitespace-nowrap rounded-full px-4 text-[13px] transition-colors", activeCopyIndex === -1 ? 'bg-[#FDFDFD] font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.1)]' : 'text-[#6B6B6B] hover:text-[#1A1A1A]')}
+              >
+                Original
+              </button>
+              {copySelectorIndexes.map((index) => {
+                const copy = storedCopies[index];
+                return (
+                  <button
+                    key={copy?.copyId || index}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeCopyIndex === index}
+                    disabled={!copy}
+                    onClick={() => selectCopy(index)}
+                    className={cn("h-9 whitespace-nowrap rounded-full px-4 text-[13px] transition-colors", activeCopyIndex === index ? 'bg-[#FDFDFD] font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.1)]' : 'text-[#6B6B6B] hover:text-[#1A1A1A]', !copy && 'cursor-not-allowed opacity-40')}
+                  >
+                    Copia {index + 1}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {(lastSaved || flashMessage) && (
+          <div role="status" className="flex flex-wrap gap-2">
+            {lastSaved && (
+              <span className="flex items-center gap-2 rounded-full bg-[#E3F4EA] px-4 py-2 text-[13px] font-medium text-[#246B46]">
+                <CheckCircle2 size={16} /> Ficha guardada
+              </span>
+            )}
+            {flashMessage && (
+              <span className="flex items-center gap-2 rounded-full bg-[#F9EEE2] px-4 py-2 text-[13px] font-medium">
+                <CheckCircle2 size={16} className="text-[#EE3B2B]" /> {flashMessage}
+              </span>
+            )}
+          </div>
+        )}
+
+        <details open={!glazeId} className="group rounded-2xl border border-[#E6E6E6] bg-[#FDFDFD] shadow-[0_4px_12px_rgba(0,0,0,0.035)] lg:max-w-2xl">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 [&::-webkit-details-marker]:hidden">
+            <span className="flex items-center gap-2 text-sm font-bold">
+              <FileInput size={18} strokeWidth={1.7} className="text-[#EE3B2B]" />
+              Importar receta
+              <span className="font-normal text-[#737373]">Glazy, Excel o foto</span>
+            </span>
+            <ChevronDown size={18} strokeWidth={1.7} className="shrink-0 text-[#737373] transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="space-y-3 border-t border-[#EFEFEF] p-4">
+            <DataNoticeBanner notice={dataNotice} onDismiss={() => setDataNotice(null)} />
+            <div className="flex gap-2">
+              <input
+                type="url"
+                value={sourceUrl}
+                onChange={(event) => {
+                  setSourceUrl(event.target.value);
+                  setSourceError('');
+                }}
+                placeholder="Pega una URL de receta Glazy..."
+                aria-label="URL de receta en Glazy"
+                className="h-11 min-w-0 flex-1 rounded-full border border-[#E6E6E6] bg-[#F5F5F5] px-4 text-sm outline-none focus:border-[#1A1A1A] focus:bg-white"
+              />
+              <button
+                type="button"
+                onClick={loadSourceFormula}
+                disabled={sourceLoading}
+                className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#1A1A1A] px-4 text-[13px] font-semibold text-white hover:bg-black disabled:opacity-70"
+              >
+                {sourceLoading ? <Spinner className="h-4 w-4 animate-spin" /> : <FileInput size={17} />}
+                Cargar
+              </button>
+            </div>
+            {sourceError && <p className="text-xs font-medium text-[#C5221A]">{sourceError}</p>}
+            {bulkImportMessage && <p className="text-xs font-medium text-[#6B6B6B]">{bulkImportMessage}</p>}
+            <div className="grid grid-cols-2 gap-2">
+              <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#E6E6E6] px-3 text-center text-[13px] font-medium hover:bg-[#F2F2F2]">
+                {bulkImporting ? <Spinner className="h-4 w-4 animate-spin" /> : <Upload size={16} strokeWidth={1.7} />}
+                Subir Excel
+                <input
+                  type="file"
+                  accept=".xlsx,.xls,.csv,.tsv"
+                  className="hidden"
+                  disabled={bulkImporting}
+                  onChange={handleBulkSourceImport}
+                />
+              </label>
+              <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#E6E6E6] px-3 text-center text-[13px] font-medium hover:bg-[#F9EEE2]">
+                {imageExtracting ? <Spinner className="h-4 w-4 animate-spin" /> : <ImageIcon size={16} strokeWidth={1.7} className="text-[#EE3B2B]" />}
+                {imageExtracting ? 'Leyendo con IA…' : 'Leer foto con IA'}
+                <input
+                  ref={imageInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  disabled={imageExtracting}
+                  onChange={handleRecipeExtraction}
+                />
+              </label>
+            </div>
+            <p className="text-xs leading-4 text-[#737373]">El Excel puede traer URLs de Glazy o tablas de recetas. Con la foto, la IA lee la receta y rellena la fórmula.</p>
+            {imageError && <p className="text-xs font-medium text-[#C5221A]">{imageError}</p>}
+            {imageMessage && <p className="text-xs font-medium text-[#6B6B6B]">{imageMessage}</p>}
+          </div>
+        </details>
       </div>
 
       {activeCopy && (
-        <div className="rounded-[24px] border border-[#8a168a]/20 bg-white p-4 shadow-sm sm:p-6">
+        <div className="rounded-2xl border border-[#EE3B2B]/20 bg-white p-4 shadow-sm sm:p-6">
           <div className="flex flex-col gap-6 lg:flex-row">
-            <div className="w-full overflow-hidden rounded-2xl bg-[#F7F7F5] lg:w-56">
+            <div className="w-full overflow-hidden rounded-2xl bg-[#F5F5F5] lg:w-56">
               {activeCopy.mainImage ? (
                 <img src={activeCopy.mainImage} className="aspect-square h-full w-full object-cover" alt={activeCopy.name} referrerPolicy="no-referrer" />
               ) : (
-                <div className="flex aspect-square items-center justify-center text-[#B2BEC3]">
+                <div className="flex aspect-square items-center justify-center text-[#A3A3A3]">
                   <ImageIcon size={36} strokeWidth={1} />
                 </div>
               )}
@@ -2100,35 +2108,35 @@ Subir Excel (URLs o tablas)
             <div className="min-w-0 flex-1 space-y-5">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-[#8a168a]">Visor de copia interna</p>
+                  <p className="text-xs font-medium text-[#6B6B6B]">Visor de copia interna</p>
                   <h4 className="mt-1 text-xl font-semibold tracking-tight">{activeCopy.name}</h4>
-                  <p className="mt-1 font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#636E72]">{activeCopy.code}</p>
+                  <p className="mt-1 font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#6B6B6B]">{activeCopy.code}</p>
                 </div>
-                <span className="w-fit rounded-full bg-[#F7F7F5] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#636E72]">
+                <span className="w-fit rounded-full bg-[#F5F5F5] px-3 py-1 text-xs font-semibold text-[#6B6B6B]">
                   {STATUS_LABELS[activeCopy.status]}
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">Color</p>
+                  <p className="text-xs font-medium text-[#6B6B6B]">Color</p>
                   <p className="mt-1 text-sm font-medium">{activeCopy.color}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">Acabado</p>
+                  <p className="text-xs font-medium text-[#6B6B6B]">Acabado</p>
                   <p className="mt-1 text-sm font-medium">{activeCopy.finish}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">Textura</p>
+                  <p className="text-xs font-medium text-[#6B6B6B]">Textura</p>
                   <p className="mt-1 text-sm font-medium">{activeCopy.texture}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#8a168a]">Atmósfera</p>
+                  <p className="text-xs font-medium text-[#6B6B6B]">Atmósfera</p>
                   <p className="mt-1 text-sm font-medium">{activeCopy.atmosphere || 'Oxidación'}</p>
                 </div>
               </div>
-              <div className="grid gap-5 border-t border-[#E4E4E2] pt-5 lg:grid-cols-2">
+              <div className="grid gap-5 border-t border-[#E6E6E6] pt-5 lg:grid-cols-2">
                 <div>
-                  <h5 className="text-xs font-bold uppercase tracking-widest text-[#2D3436]">Composición Base</h5>
+                  <h5 className="text-sm font-semibold text-[#1A1A1A]">Composición Base</h5>
                   <div className="mt-3 space-y-2">
                     {activeCopy.recipe.base.map((item, index) => (
                       <div key={`${item.material}-${index}`} className="flex justify-between gap-4 text-sm">
@@ -2139,7 +2147,7 @@ Subir Excel (URLs o tablas)
                   </div>
                 </div>
                 <div>
-                  <h5 className="text-xs font-bold uppercase tracking-widest text-[#2D3436]">Adicionales</h5>
+                  <h5 className="text-sm font-semibold text-[#1A1A1A]">Adicionales</h5>
                   <div className="mt-3 space-y-2">
                     {activeCopy.recipe.additional.length > 0 ? activeCopy.recipe.additional.map((item, index) => (
                       <div key={`${item.material}-${index}`} className="flex justify-between gap-4 text-sm">
@@ -2147,36 +2155,36 @@ Subir Excel (URLs o tablas)
                         <span className="font-mono">{item.amount}</span>
                       </div>
                     )) : (
-                      <p className="text-sm text-[#636E72]">Sin adicionales</p>
+                      <p className="text-sm text-[#6B6B6B]">Sin adicionales</p>
                     )}
                   </div>
                 </div>
               </div>
               {activeCopy.observations && (
-                <p className="border-t border-[#E4E4E2] pt-5 text-sm leading-relaxed text-[#636E72]">{activeCopy.observations}</p>
+                <p className="border-t border-[#E6E6E6] pt-5 text-sm leading-relaxed text-[#6B6B6B]">{activeCopy.observations}</p>
               )}
             </div>
           </div>
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-5 sm:gap-8 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-6">
         {/* Left Column: Info */}
-        <div className="lg:col-span-2 space-y-8">
-          <div className="rounded-[24px] bg-white p-5 shadow-sm sm:p-8 space-y-6">
-            <div className="grid grid-cols-1 gap-6">
-              <div className="space-y-2">
-                <label className="text-[13px] font-bold uppercase tracking-widest text-[#8a168a]">Nombre del Esmalte</label>
+        <div className="space-y-4 lg:col-span-2 lg:space-y-6">
+          <div className="rounded-2xl border border-[#E6E6E6] bg-[#FDFDFD] p-4 shadow-[0_4px_12px_rgba(0,0,0,0.035)] lg:p-6 space-y-5">
+            <div className="grid grid-cols-1 gap-4">
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-[#1A1A1A]">Nombre del Esmalte</label>
                 <input 
                   required
                   value={formData.name}
                   onChange={e => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-4 py-3 text-sm outline-none focus:border-[#2D3436] focus:bg-white" 
+                  className="w-full rounded-[10px] border border-[#E6E6E6] bg-[#F5F5F5] px-4 py-3 text-sm outline-none focus:border-[#1A1A1A] focus:bg-white" 
                   placeholder="Ej. Azul Cobalto Profundo"
                 />
               </div>
-              <div className="space-y-2">
-                <label className="text-[13px] font-bold uppercase tracking-widest text-[#8a168a]">Código</label>
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-[#1A1A1A]">Código</label>
                 <div className="flex items-center gap-2">
                   <input 
                     value={formData.code}
@@ -2184,15 +2192,15 @@ Subir Excel (URLs o tablas)
                       setCodeManuallyEdited(true);
                       setFormData({ ...formData, code: e.target.value.toUpperCase() });
                     }}
-                    className={`flex-1 rounded-xl border bg-[#F7F7F5] px-4 py-3 text-sm font-mono font-bold outline-none ${
+                    className={`flex-1 rounded-xl border bg-[#F5F5F5] px-4 py-3 text-sm font-mono font-bold outline-none ${
                       codeDuplicate 
                         ? 'border-red-400 bg-red-50 text-red-700' 
-                        : 'border-[#E4E4E2] text-[#2D3436] focus:border-[#2D3436] focus:bg-white'
+                        : 'border-[#E6E6E6] text-[#1A1A1A] focus:border-[#1A1A1A] focus:bg-white'
                     }`}
                   />
                   <div className="group relative">
-                    <Info size={16} className="text-[#B2BEC3]" />
-                    <div className="absolute bottom-full right-0 mb-2 hidden w-56 rounded-lg bg-[#2D3436] p-2 text-[10px] text-white group-hover:block z-50">
+                    <Info size={16} className="text-[#A3A3A3]" />
+                    <div className="absolute bottom-full right-0 mb-2 hidden w-56 rounded-lg bg-[#1A1A1A] p-2 text-[10px] text-white group-hover:block z-50">
                       Formato: COLOR-ACABADO-USO-NÚMERO-VARIANTE. Puedes editarlo manualmente.
                     </div>
                   </div>
@@ -2206,89 +2214,89 @@ Subir Excel (URLs o tablas)
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-4">
-              <div className="space-y-2">
-                <label className="text-[13px] font-bold uppercase tracking-widest text-[#8a168a]">Color</label>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-[#1A1A1A]">Color</label>
                 <select 
                   value={formData.color}
                   onChange={e => setFormData({ ...formData, color: e.target.value })}
-                  className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-4 py-3 text-sm outline-none focus:border-[#2D3436] focus:bg-white"
+                  className="w-full rounded-[10px] border border-[#E6E6E6] bg-[#F5F5F5] px-4 py-3 text-sm outline-none focus:border-[#1A1A1A] focus:bg-white"
                 >
                   {CATEGORIES.color.map(c => <option key={c.label} value={c.label}>{c.label} ({c.code})</option>)}
                 </select>
               </div>
-              <div className="space-y-2">
-                <label className="text-[13px] font-bold uppercase tracking-widest text-[#8a168a]">Acabado</label>
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-[#1A1A1A]">Acabado</label>
                 <select 
                   value={formData.finish}
                   onChange={e => setFormData({ ...formData, finish: e.target.value })}
-                  className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-4 py-3 text-sm outline-none focus:border-[#2D3436] focus:bg-white"
+                  className="w-full rounded-[10px] border border-[#E6E6E6] bg-[#F5F5F5] px-4 py-3 text-sm outline-none focus:border-[#1A1A1A] focus:bg-white"
                 >
                   {CATEGORIES.finish.map(c => <option key={c.label} value={c.label}>{c.label} ({c.code})</option>)}
                 </select>
               </div>
-              <div className="space-y-2">
-                <label className="text-[13px] font-bold uppercase tracking-widest text-[#8a168a]">Uso</label>
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-[#1A1A1A]">Uso</label>
                 <select 
                   value={formData.usage?.[0] || ''}
                   onChange={e => setFormData({ ...formData, usage: [e.target.value] })}
-                  className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-4 py-3 text-sm outline-none focus:border-[#2D3436] focus:bg-white"
+                  className="w-full rounded-[10px] border border-[#E6E6E6] bg-[#F5F5F5] px-4 py-3 text-sm outline-none focus:border-[#1A1A1A] focus:bg-white"
                 >
                   {CATEGORIES.usage.map(c => <option key={c.label} value={c.label}>{c.label} ({c.code})</option>)}
                 </select>
               </div>
-              <div className="space-y-2">
-                <label className="text-[13px] font-bold uppercase tracking-widest text-[#8a168a]">Variante (Opcional)</label>
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-[#1A1A1A]">Variante (Opcional)</label>
                 <input 
                   value={variant}
                   onChange={e => setVariant(e.target.value.toUpperCase().slice(0, 1))}
-                  className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-4 py-3 text-sm outline-none focus:border-[#2D3436] focus:bg-white" 
+                  className="w-full rounded-[10px] border border-[#E6E6E6] bg-[#F5F5F5] px-4 py-3 text-sm outline-none focus:border-[#1A1A1A] focus:bg-white" 
                   placeholder="Ej. A"
                   maxLength={1}
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-6">
-              <div className="space-y-2">
-                <label className="text-[13px] font-bold uppercase tracking-widest text-[#8a168a]">Textura</label>
+            <div className="grid grid-cols-1 gap-4">
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-[#1A1A1A]">Textura</label>
                 <select 
                   value={formData.texture}
                   onChange={e => setFormData({ ...formData, texture: e.target.value })}
-                  className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-4 py-3 text-sm outline-none focus:border-[#2D3436] focus:bg-white"
+                  className="w-full rounded-[10px] border border-[#E6E6E6] bg-[#F5F5F5] px-4 py-3 text-sm outline-none focus:border-[#1A1A1A] focus:bg-white"
                 >
                   {CATEGORIES.texture.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
               </div>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-[13px] font-bold uppercase tracking-widest text-[#8a168a]">Observaciones</label>
+            <div className="space-y-1.5">
+              <label className="text-sm font-semibold text-[#1A1A1A]">Observaciones</label>
               <textarea 
                 value={formData.observations}
                 onChange={e => setFormData({ ...formData, observations: e.target.value })}
                 rows={4}
-                className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-4 py-3 text-sm outline-none focus:border-[#2D3436] focus:bg-white" 
+                className="w-full rounded-[10px] border border-[#E6E6E6] bg-[#F5F5F5] px-4 py-3 text-sm outline-none focus:border-[#1A1A1A] focus:bg-white" 
                 placeholder="Notas sobre el comportamiento, defectos o consejos..."
               />
             </div>
 
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              <div className="space-y-2">
-                <label className="text-[13px] font-bold uppercase tracking-widest text-[#8a168a]">Temperatura</label>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-[#1A1A1A]">Temperatura</label>
                 <input 
                   value={formData.temperature || ''}
                   onChange={e => setFormData({ ...formData, temperature: e.target.value })}
-                  className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-4 py-3 text-sm outline-none focus:border-[#2D3436] focus:bg-white" 
+                  className="w-full rounded-[10px] border border-[#E6E6E6] bg-[#F5F5F5] px-4 py-3 text-sm outline-none focus:border-[#1A1A1A] focus:bg-white" 
                   placeholder="Ej. 1280°C"
                 />
               </div>
-              <div className="space-y-2">
-                <label className="text-[13px] font-bold uppercase tracking-widest text-[#8a168a]">Atmósfera</label>
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-[#1A1A1A]">Atmósfera</label>
                 <select 
                   value={formData.atmosphere || 'Oxidación'}
                   onChange={e => setFormData({ ...formData, atmosphere: e.target.value })}
-                  className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-4 py-3 text-sm outline-none focus:border-[#2D3436] focus:bg-white"
+                  className="w-full rounded-[10px] border border-[#E6E6E6] bg-[#F5F5F5] px-4 py-3 text-sm outline-none focus:border-[#1A1A1A] focus:bg-white"
                 >
                   <option value="Oxidación">Oxidación</option>
                   <option value="Reducción">Reducción</option>
@@ -2296,12 +2304,12 @@ Subir Excel (URLs o tablas)
                   <option value="Híbrida">Híbrida</option>
                 </select>
               </div>
-              <div className="space-y-2">
-                <label className="text-[13px] font-bold uppercase tracking-widest text-[#8a168a]">Pasta</label>
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-[#1A1A1A]">Pasta</label>
                 <select 
                   value={formData.clayBody || 'Gres / Porcelana'}
                   onChange={e => setFormData({ ...formData, clayBody: e.target.value })}
-                  className="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-4 py-3 text-sm outline-none focus:border-[#2D3436] focus:bg-white"
+                  className="w-full rounded-[10px] border border-[#E6E6E6] bg-[#F5F5F5] px-4 py-3 text-sm outline-none focus:border-[#1A1A1A] focus:bg-white"
                 >
                   <option value="Gres / Porcelana">Gres / Porcelana</option>
                   <option value="Porcelana">Porcelana</option>
@@ -2315,33 +2323,33 @@ Subir Excel (URLs o tablas)
           </div>
 
           {/* Recipe Module */}
-          <div className="rounded-[24px] bg-white p-5 shadow-sm sm:p-8 space-y-8">
-            <div className="flex flex-col gap-4 border-b border-[#F4F4F2] pb-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="rounded-2xl border border-[#E6E6E6] bg-[#FDFDFD] p-4 shadow-[0_4px_12px_rgba(0,0,0,0.035)] lg:p-6 space-y-6">
+            <div className="flex flex-col gap-4 border-b border-[#F2F2F2] pb-6 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h4 className="text-lg font-semibold tracking-tight">Módulo de Receta</h4>
-                <p className="text-xs text-[#636E72]">Cálculo inteligente de base y adicionales.</p>
+                <h4 className="text-base font-bold tracking-[-0.15px]">Módulo de Receta</h4>
+                <p className="text-xs text-[#6B6B6B]">Cálculo inteligente de base y adicionales.</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setShowRecalculo(true)}
-                  className="flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-sm transition-all hover:bg-red-700"
+                  className="flex h-10 items-center gap-2 rounded-full bg-[#F9EEE2] px-4 text-[13px] font-semibold text-[#1A1A1A] transition-colors hover:bg-[#F3E2CF] [&_svg]:text-[#EE3B2B]"
                 >
                   <RefreshCcw size={14} />
                   Recálculo
                 </button>
-                <div className="flex w-full items-center gap-2 rounded-xl bg-[#F4F4F2] p-1 sm:w-auto">
+                <div className="flex w-full items-center gap-2 rounded-xl bg-[#F2F2F2] p-1 sm:w-auto">
                   <button 
                     type="button"
                     onClick={() => setCalcMode('percent')}
-                    className={cn("min-h-9 flex-1 rounded-lg px-4 py-1.5 text-xs font-medium transition-all sm:flex-none", calcMode === 'percent' ? "bg-white text-[#2D3436] shadow-sm" : "text-[#636E72]")}
+                    className={cn("min-h-9 flex-1 rounded-lg px-4 py-1.5 text-xs font-medium transition-all sm:flex-none", calcMode === 'percent' ? "bg-white text-[#1A1A1A] shadow-sm" : "text-[#6B6B6B]")}
                   >
                     Porcentaje (%)
                   </button>
                   <button 
                     type="button"
                     onClick={() => setCalcMode('grams')}
-                    className={cn("min-h-9 flex-1 rounded-lg px-4 py-1.5 text-xs font-medium transition-all sm:flex-none", calcMode === 'grams' ? "bg-white text-[#2D3436] shadow-sm" : "text-[#636E72]")}
+                    className={cn("min-h-9 flex-1 rounded-lg px-4 py-1.5 text-xs font-medium transition-all sm:flex-none", calcMode === 'grams' ? "bg-white text-[#1A1A1A] shadow-sm" : "text-[#6B6B6B]")}
                   >
                     Gramos (g)
                   </button>
@@ -2351,17 +2359,17 @@ Subir Excel (URLs o tablas)
 
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h5 className="text-xs font-bold uppercase tracking-widest text-[#2D3436]">Base Principal</h5>
-                <button type="button" onClick={() => addRecipeRow('base')} aria-label="Añadir material" className="-mr-2 flex h-10 w-10 items-center justify-center text-[#636E72] hover:text-[#2D3436]"><Plus size={18} /></button>
+                <h5 className="text-sm font-semibold text-[#1A1A1A]">Base Principal</h5>
+                <button type="button" onClick={() => addRecipeRow('base')} aria-label="Añadir material" className="-mr-2 flex h-10 w-10 items-center justify-center text-[#6B6B6B] hover:text-[#1A1A1A]"><Plus size={18} /></button>
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 {formData.recipe?.base.map((item, idx) => (
                   <div key={idx} className="flex items-center gap-2 sm:gap-3">
                     <AutocompleteInput 
                       value={item.material}
                       onChange={val => handleRecipeChange('base', idx, 'material', val)}
                       wrapperClassName="min-w-0 flex-1"
-                      inputClassName="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2.5 text-sm outline-none focus:border-[#2D3436] focus:bg-white sm:px-4" 
+                      inputClassName="w-full rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 py-2.5 text-sm outline-none focus:border-[#1A1A1A] focus:bg-white sm:px-4" 
                       placeholder="Materia prima"
                     />
                     <div className="flex shrink-0 items-center gap-1 sm:gap-3">
@@ -2370,12 +2378,12 @@ Subir Excel (URLs o tablas)
                         label={`Cantidad de ${item.material || 'material'}`}
                         onCommit={next => handleRecipeChange('base', idx, 'amount', next)}
                       />
-                      <button type="button" onClick={() => removeRecipeRow('base', idx)} aria-label="Quitar material" className="flex h-10 w-9 items-center justify-center text-[#B2BEC3] hover:text-red-500 sm:w-auto"><Trash2 size={16} /></button>
+                      <button type="button" onClick={() => removeRecipeRow('base', idx)} aria-label="Quitar material" className="flex h-10 w-9 items-center justify-center text-[#A3A3A3] hover:text-red-500 sm:w-auto"><Trash2 size={16} /></button>
                     </div>
                   </div>
                 ))}
               </div>
-              <div className="flex flex-col gap-2 rounded-xl bg-[#F7F7F5] p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-2 rounded-xl bg-[#F5F5F5] p-4 sm:flex-row sm:items-center sm:justify-between">
                 <span className="text-sm font-semibold">Total Base</span>
                 <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
                   {baseTotal !== 100 && calcMode === 'percent' && (
@@ -2390,17 +2398,17 @@ Subir Excel (URLs o tablas)
 
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h5 className="text-xs font-bold uppercase tracking-widest text-[#2D3436]">Adicionales (Colorantes, Opacificantes...)</h5>
-                <button type="button" onClick={() => addRecipeRow('additional')} aria-label="Añadir material" className="-mr-2 flex h-10 w-10 items-center justify-center text-[#636E72] hover:text-[#2D3436]"><Plus size={18} /></button>
+                <h5 className="text-sm font-semibold text-[#1A1A1A]">Adicionales (Colorantes, Opacificantes...)</h5>
+                <button type="button" onClick={() => addRecipeRow('additional')} aria-label="Añadir material" className="-mr-2 flex h-10 w-10 items-center justify-center text-[#6B6B6B] hover:text-[#1A1A1A]"><Plus size={18} /></button>
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 {formData.recipe?.additional.map((item, idx) => (
                   <div key={idx} className="flex items-center gap-2 sm:gap-3">
                     <AutocompleteInput 
                       value={item.material}
                       onChange={val => handleRecipeChange('additional', idx, 'material', val)}
                       wrapperClassName="min-w-0 flex-1"
-                      inputClassName="w-full rounded-xl border border-[#E4E4E2] bg-[#F7F7F5] px-3 py-2.5 text-sm outline-none focus:border-[#2D3436] focus:bg-white sm:px-4" 
+                      inputClassName="w-full rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 py-2.5 text-sm outline-none focus:border-[#1A1A1A] focus:bg-white sm:px-4" 
                       placeholder="Materia prima"
                     />
                     <div className="flex shrink-0 items-center gap-1 sm:gap-3">
@@ -2409,7 +2417,7 @@ Subir Excel (URLs o tablas)
                         label={`Cantidad de ${item.material || 'extra'}`}
                         onCommit={next => handleRecipeChange('additional', idx, 'amount', next)}
                       />
-                      <button type="button" onClick={() => removeRecipeRow('additional', idx)} aria-label="Quitar material" className="flex h-10 w-9 items-center justify-center text-[#B2BEC3] hover:text-red-500 sm:w-auto"><Trash2 size={16} /></button>
+                      <button type="button" onClick={() => removeRecipeRow('additional', idx)} aria-label="Quitar material" className="flex h-10 w-9 items-center justify-center text-[#A3A3A3] hover:text-red-500 sm:w-auto"><Trash2 size={16} /></button>
                     </div>
                   </div>
                 ))}
@@ -2421,11 +2429,11 @@ Subir Excel (URLs o tablas)
         <GlazeTechModules value={formData} onChange={setFormData} />
 
         {/* Right Column: Media & Status */}
-        <div className="space-y-8">
-          <div className="rounded-[24px] bg-white p-5 shadow-sm sm:p-8 space-y-6">
+        <div className="space-y-4 lg:space-y-6">
+          <div className="rounded-2xl border border-[#E6E6E6] bg-[#FDFDFD] p-4 shadow-[0_4px_12px_rgba(0,0,0,0.035)] lg:p-6 space-y-5">
             <div className="flex items-center justify-between">
-              <h4 className="text-[13px] font-bold uppercase tracking-widest text-[#8a168a]">Imagen Principal</h4>
-              <label className="flex cursor-pointer items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#2D3436] hover:opacity-70 transition-all">
+              <h4 className="text-sm font-semibold text-[#1A1A1A]">Imagen Principal</h4>
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#1A1A1A] hover:opacity-70 transition-all">
                 {imageUploading ? <Spinner className="h-3.5 w-3.5 animate-spin" /> : <Upload size={14} />}
                 {imageUploading ? 'Subiendo...' : 'Subir Archivo'}
                 <input
@@ -2443,7 +2451,7 @@ Subir Excel (URLs o tablas)
                 {imageError}
               </p>
             )}
-            <div className="group relative aspect-square overflow-hidden rounded-2xl bg-[#F7F7F5] border-2 border-dashed border-[#E4E4E2] flex flex-col items-center justify-center text-[#B2BEC3] hover:border-[#2D3436] hover:text-[#2D3436] transition-all">
+            <div className="group relative aspect-square overflow-hidden rounded-2xl bg-[#F5F5F5] border-2 border-dashed border-[#E6E6E6] flex flex-col items-center justify-center text-[#A3A3A3] hover:border-[#1A1A1A] hover:text-[#1A1A1A] transition-all">
               {formData.mainImage ? (
                 <>
                   <img src={formData.mainImage} className="h-full w-full object-cover" alt="Preview" referrerPolicy="no-referrer" />
@@ -2453,7 +2461,7 @@ Subir Excel (URLs o tablas)
                       if (!window.confirm('¿Estás seguro de que quieres eliminar esta foto?')) return;
                       setFormData({ ...formData, mainImage: '' });
                     }}
-                    className="absolute right-3 top-3 flex items-center gap-1.5 rounded-lg bg-white/90 px-2.5 py-1.5 text-[9px] font-bold uppercase tracking-wider text-red-500 shadow-sm backdrop-blur-sm transition-all hover:bg-red-500 hover:text-white"
+                    className="absolute right-3 top-3 flex items-center gap-1.5 rounded-lg bg-white/90 px-2.5 py-1.5 text-xs font-semibold text-red-500 shadow-sm backdrop-blur-sm transition-all hover:bg-red-500 hover:text-white"
                   >
                     <Trash2 size={12} />
                     Eliminar
@@ -2462,7 +2470,7 @@ Subir Excel (URLs o tablas)
               ) : (
                 <>
                   <ImageIcon size={40} strokeWidth={1} />
-                  <p className="mt-2 text-[10px] font-bold uppercase tracking-widest text-center">Sin imagen<br/>Sube archivo o pega URL abajo</p>
+                  <p className="mt-2 text-xs font-semibold text-center">Sin imagen<br/>Sube archivo o pega URL abajo</p>
                 </>
               )}
               <input 
@@ -2470,38 +2478,38 @@ Subir Excel (URLs o tablas)
                 placeholder="URL de la imagen..."
                 value={formData.mainImage}
                 onChange={e => setFormData({ ...formData, mainImage: e.target.value })}
-                className="absolute bottom-4 left-4 right-4 rounded-lg border border-[#E4E4E2] bg-white/90 px-3 py-1.5 text-[10px] outline-none backdrop-blur-sm focus:border-[#2D3436] shadow-sm"
+                className="absolute bottom-4 left-4 right-4 rounded-lg border border-[#E6E6E6] bg-white/90 px-3 py-1.5 text-[10px] outline-none backdrop-blur-sm focus:border-[#1A1A1A] shadow-sm"
               />
             </div>
           </div>
 
-          <div className="rounded-[24px] bg-white p-5 shadow-sm sm:p-8 space-y-6">
+          <div className="rounded-2xl border border-[#E6E6E6] bg-[#FDFDFD] p-4 shadow-[0_4px_12px_rgba(0,0,0,0.035)] lg:p-6 space-y-5">
             <div className="flex items-center justify-between">
-              <h4 className="text-[13px] font-bold uppercase tracking-widest text-[#8a168a]">Galería de Fotos ({formData.gallery?.length || 0})</h4>
+              <h4 className="text-sm font-semibold text-[#1A1A1A]">Galería de Fotos ({formData.gallery?.length || 0})</h4>
             </div>
             {(() => {
               const summary = describeEmbeddedPhotos(formData.mainImage, formData.gallery);
               if (!summary) return null;
               return (
-                <p className={`text-[11px] font-medium ${summary.warning ? 'text-amber-600' : 'text-[#636E72]'}`}>
+                <p className={`text-[11px] font-medium ${summary.warning ? 'text-amber-600' : 'text-[#6B6B6B]'}`}>
                   {summary.text}
                 </p>
               );
             })()}
             <div className="grid grid-cols-2 gap-3">
               {(formData.gallery || []).map((img, idx) => (
-                <div key={idx} className="relative rounded-2xl border border-[#E4E4E2] bg-[#F7F7F5] overflow-hidden flex flex-col">
+                <div key={idx} className="relative rounded-2xl border border-[#E6E6E6] bg-[#F5F5F5] overflow-hidden flex flex-col">
                   <div className="aspect-square overflow-hidden relative">
                     {img ? (
                       <img src={img} className="h-full w-full object-cover" alt={`Gallery ${idx}`} referrerPolicy="no-referrer" />
                     ) : (
-                      <div className="flex flex-col items-center justify-center h-full text-[#B2BEC3]">
+                      <div className="flex flex-col items-center justify-center h-full text-[#A3A3A3]">
                         <ImageIcon size={24} strokeWidth={1} />
                         <span className="text-[10px] mt-1 font-bold">Sin imagen</span>
                       </div>
                     )}
                   </div>
-                  <div className="flex items-center justify-center gap-1 p-1.5 bg-[#F4F4F2]">
+                  <div className="flex items-center justify-center gap-1 p-1.5 bg-[#F2F2F2]">
                     <button
                       type="button"
                       disabled={!img}
@@ -2513,11 +2521,11 @@ Subir Excel (URLs o tablas)
                         const cleanGallery = newGallery.filter(Boolean);
                         setFormData({ ...formData, mainImage: img, gallery: oldMain ? cleanGallery : cleanGallery.filter((photo) => photo !== img) });
                       }}
-                      className="rounded-lg bg-white px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-[#2D3436] border border-[#E4E4E2] transition-all hover:bg-[#2D3436] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-[#2D3436]"
+                      className="rounded-lg bg-white px-2 py-1 text-xs font-semibold text-[#1A1A1A] border border-[#E6E6E6] transition-all hover:bg-[#1A1A1A] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-[#1A1A1A]"
                     >
                       Principal
                     </button>
-                    <label className="rounded-lg bg-white px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-[#2D3436] border border-[#E4E4E2] hover:bg-[#2D3436] hover:text-white transition-all cursor-pointer">
+                    <label className="rounded-lg bg-white px-2 py-1 text-xs font-semibold text-[#1A1A1A] border border-[#E6E6E6] hover:bg-[#1A1A1A] hover:text-white transition-all cursor-pointer">
                       Subir
                       <input
                         type="file"
@@ -2533,7 +2541,7 @@ Subir Excel (URLs o tablas)
                         const newGallery = formData.gallery?.filter((_, i) => i !== idx);
                         setFormData({ ...formData, gallery: newGallery });
                       }}
-                      className="rounded-lg bg-white px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-red-500 border border-red-200 hover:bg-red-500 hover:text-white transition-all"
+                      className="rounded-lg bg-white px-2 py-1 text-xs font-semibold text-red-500 border border-red-200 hover:bg-red-500 hover:text-white transition-all"
                     >
                       Eliminar
                     </button>
@@ -2541,9 +2549,9 @@ Subir Excel (URLs o tablas)
                 </div>
               ))}
               {(formData.gallery?.length || 0) < 8 ? (
-                <label className="flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#E4E4E2] text-[#B2BEC3] transition-all hover:border-[#2D3436] hover:text-[#2D3436] hover:bg-[#F4F4F2] cursor-pointer">
+                <label className="flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#E6E6E6] text-[#A3A3A3] transition-all hover:border-[#1A1A1A] hover:text-[#1A1A1A] hover:bg-[#F2F2F2] cursor-pointer">
                   {imageUploading ? <Spinner className="h-6 w-6 animate-spin" /> : <Plus size={24} />}
-                  <span className="text-[10px] font-bold uppercase tracking-widest mt-1">{imageUploading ? 'Subiendo...' : 'Añadir Foto'}</span>
+                  <span className="text-xs font-semibold mt-1">{imageUploading ? 'Subiendo...' : 'Añadir Foto'}</span>
                   <input
                     type="file"
                     accept="image/*"
@@ -2555,8 +2563,8 @@ Subir Excel (URLs o tablas)
                   />
                 </label>
               ) : (
-                <div className="flex aspect-square flex-col items-center justify-center rounded-2xl border border-[#E4E4E2] bg-[#F4F4F2] text-[#B2BEC3]">
-                  <span className="text-[10px] font-bold uppercase tracking-widest px-4 text-center">Límite de Galería Alcanzado</span>
+                <div className="flex aspect-square flex-col items-center justify-center rounded-2xl border border-[#E6E6E6] bg-[#F2F2F2] text-[#A3A3A3]">
+                  <span className="text-xs font-semibold px-4 text-center">Límite de Galería Alcanzado</span>
                 </div>
               )}
             </div>
@@ -2565,12 +2573,12 @@ Subir Excel (URLs o tablas)
             )}
           </div>
 
-          <div className="rounded-[24px] bg-[#2D3436] p-5 text-white sm:p-8 shadow-sm space-y-4">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest opacity-60">
-              <Info size={14} />
+          <div className="space-y-2 rounded-2xl bg-[#F9EEE2] p-4 lg:p-6">
+            <div className="flex items-center gap-2 text-sm font-bold">
+              <Info size={15} className="text-[#EE3B2B]" />
               Consejo Técnico
             </div>
-            <p className="text-sm leading-relaxed opacity-90">
+            <p className="text-[13px] leading-[18px] text-[#4A4A4A]">
               Recuerda que los adicionales no se suman al total base. El sistema los calcula de forma independiente para mantener la pureza de la fórmula.
             </p>
           </div>
@@ -2578,7 +2586,7 @@ Subir Excel (URLs o tablas)
       </div>
 
       {/* Barra fija de guardado en móvil/tablet */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E4E4E2] bg-white px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.04)] lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E6E6E6] bg-[#FDFDFD]/95 px-3 backdrop-blur-md pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.04)] lg:hidden">
         {(lastSaved || flashMessage) && (
           <p className="mb-2 flex items-center justify-center gap-1.5 text-xs font-medium text-emerald-700">
             <CheckCircle2 size={14} />
